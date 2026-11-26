@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LOG_FILE="resultado_execucao.log"
-BASE_URL="http://localhost:3000/api/v1"
+BASE_URL="http://localhost:1025/api/v1"
 
 # Redireciona a saida do script para a tela e grava no arquivo de log
 exec > >(tee -a "$LOG_FILE") 2>&1
