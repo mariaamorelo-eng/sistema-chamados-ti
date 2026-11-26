@@ -1,152 +1,319 @@
-# SISTEMA DE CHAMADOS DE SUPORTE T.I. — API RESTful & Automação de Testes em Terminal
+# 🛠️ API RESTful — Sistema de Chamados de T.I.
 
-- **Integrantes:** Maria Eduarda Morelo e Felipe Pereira Limeira de Souza
-- **Curso:** Programação Back-End 1 (PBE1) — SENAI / Binário Tech
-- **Tema:** Tema 5 — Sistema de Chamados de Suporte T.I.
-- **Ambiente:** Linux Debian / Google Cloud Shell
-- **URL Base:** `http://localhost:1025/api/v1`
+![Node.js](https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express.js-REST%20API-000000?style=for-the-badge&logo=express&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-2ea44f?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Testes%20E2E-12%20Cen%C3%A1rios%20Bash-blue?style=for-the-badge&logo=gnubash&logoColor=white)
 
-## 1. Controle do Servidor (Linux)
+API RESTful desenvolvida em **Node.js** e **Express** para o gerenciamento de **técnicos de suporte** e **chamados de Tecnologia da Informação**. O projeto implementa o ciclo completo de operações **CRUD**, filtragem dinâmica via *Query Params*, validação de integridade referencial entre entidades, tratamento semântico de códigos HTTP, roteiro prático para apresentação ao vivo e uma suíte de testes automatizados em **Bash**.
 
-### Iniciar o servidor em segundo plano (background)
+---
 
-node server.js &
+## 📑 Índice
 
+1. [Visão Geral e Arquitetura](#-1-visão-geral-e-arquitetura)
+2. [Tecnologias e Estrutura do Projeto](#-2-tecnologias-e-estrutura-do-projeto)
+3. [Como Executar o Projeto](#-3-como-executar-o-projeto)
+4. [Modelo de Dados e Regras de Negócio](#-4-modelo-de-dados-e-regras-de-negócio)
+5. [Documentação dos Endpoints](#-5-documentação-dos-endpoints)
+6. [Padrão de Respostas e Códigos HTTP](#-6-padrão-de-respostas-e-códigos-http)
+7. [Roteiro Prático de Apresentação (Comandos cURL)](#-7-roteiro-prático-de-apresentação-comandos-curl)
+8. [Automação de Testes (Script Bash)](#-8-automação-de-testes-script-bash)
+9. [Guia de Perguntas e Respostas (Arguição)](#-9-guia-de-perguntas-e-respostas-arguição)
+10. [Melhorias Futuras e Roadmap](#-10-melhorias-futuras-e-roadmap)
 
-### Verificar o ID do processo (PID) do servidor
-```bash
-ps aux | grep "server.js"
+---
+
+## 🎯 1. Visão Geral e Arquitetura
+
+O sistema foi projetado seguindo boas práticas de APIs RESTful, com separação clara de recursos (`/tecnicos` e `/chamados`), versionamento na URL (`/api/v1`) e respostas HTTP semanticamente consistentes.
+
+### ✨ Principais Funcionalidades
+
+* 👨‍🔧 **Gestão de Técnicos:** Cadastro, listagem completa, filtro por especialidade, consulta individual, substituição total (`PUT`), atualização parcial de especialidade (`PATCH`) e exclusão (`DELETE`).
+* 🎫 **Gestão de Chamados:** Abertura de chamados com status inicial padronizado (`ABERTO`), listagem geral, filtros por `status` e por `tecnicoId`, atualização completa (`PUT`), transição/atualização parcial de status (`PATCH`) e remoção (`DELETE`).
+* 🔗 **Integridade Referencial:** Impede a vinculação de um chamado a um `tecnicoId` inexistente na base de dados em memória.
+* 🚦 **Tratamento Semântico de Status HTTP:** Diferencia claramente falhas de validação/regra de negócio (`400 Bad Request`) de recursos inexistentes (`404 Not Found`).
+* 🤖 **Testes Automatizados End-to-End:** Script em Bash que executa 12 cenários sequenciais e gera log de evidências.
+
+---
+
+## 🧩 2. Tecnologias e Estrutura do Projeto
+
+### 🛠️ Tecnologias Utilizadas
+
+* **🟢 Node.js** — Ambiente de execução JavaScript *server-side*.
+* **🚂 Express** — *Framework* web minimalista para roteamento, parsing JSON e *middlewares*.
+* **🌐 cURL** — Cliente de linha de comando para envio de requisições HTTP e inspeção de cabeçalhos/respostas.
+* **🔍 jq** — Processador e formatador de JSON no terminal para leitura limpa dos retornos.
+* **🐚 Bash Script** — Automação de testes ponta a ponta (*End-to-End*) e geração de *logs*.
+
+### 📂 Estrutura de Arquivos
+
+```text
+sistema-chamados-ti/
+├── server.js                  # 🚀 Código-fonte principal da API (rotas, regras e armazenamento em memória)
+├── package.json               # 📦 Dependências, scripts e metadados do projeto Node.js
+├── testes_automacao.sh        # 🧪 Script automatizado com 12 cenários de teste HTTP
+├── resultado_execucao.log     # 📝 Log gerado automaticamente após a execução dos testes
+└── README.md                  # 📚 Documentação técnica do projeto
 ```
 
-### Encerrar o servidor
+> ⚠️ **Nota sobre persistência:** Para fins de demonstração, agilidade nos testes e facilidade de avaliação ao vivo, os dados são armazenados em memória (*arrays* JavaScript), reiniciando a cada *restart* do servidor.
 
-kill -9 <PID>
+---
 
+## 🚀 3. Como Executar o Projeto
 
-## 2. Módulo: Técnicos (`/api/v1/tecnicos`)
+### 📋 Pré-requisitos
 
-### 2.1 Cadastrar Técnicos — POST /api/v1/tecnicos (201 Created)
+* **Node.js** (`v18` ou superior)
+* **npm** (instalado junto ao Node.js)
+* **cURL** e **jq** instalados no ambiente Linux/macOS (ou WSL / Git Bash no Windows)
 
-### Cadastrar Técnico 1
+### ⚙️ Passo a Passo
 
-curl -s -X POST http://localhost:1025/api/v1/tecnicos -H "Content-Type: application/json" -d '{"nome": "Maria Eduarda Morelo", "especialidade": "Redes"}' | jq .
+1. **Acesse a pasta do projeto e instale as dependências:**
 
+   ```bash
+   cd sistema-chamados-ti
+   npm install
+   ```
 
-### Cadastrar Técnico 2
+2. **Inicie o servidor na porta `1025`:**
 
-curl -s -X POST http://localhost:1025/api/v1/tecnicos -H "Content-Type: application/json" -d '{"nome": "Felipe Souza", "especialidade": "Hardware"}' | jq .
+   ```bash
+   node server.js
+   ```
 
+   **Saída esperada no terminal:**
 
-### 2.2 Consultar e Filtrar Técnicos — GET /api/v1/tecnicos (200 OK)
+   ```text
+   Servidor a rodar na porta 1025
+   ```
 
-### Listar todos os técnicos (GET /api/v1/tecnicos)
+3. **Mantenha o terminal do servidor aberto** e abra um segundo terminal para executar os comandos `cURL` ou o script de testes automatizados.
 
-curl -s http://localhost:1025/api/v1/tecnicos | jq .
+---
 
+## 📦 4. Modelo de Dados e Regras de Negócio
 
-### Filtrar por especialidade (GET /api/v1/tecnicos?especialidade=Redes)
+### 👨‍🔧 Entidade: Técnico
 
-curl -s "http://localhost:1025/api/v1/tecnicos?especialidade=Redes" | jq .
+* `id` (`number`): Identificador único gerado automaticamente pela API.
+* `nome` (`string`): Nome completo do técnico (obrigatório).
+* `especialidade` (`string`): Área de atuação técnica, ex.: `"Redes"`, `"Hardware"`, `"Infraestrutura"`, `"Seguranca da Informacao"` (obrigatório).
 
+### 🎫 Entidade: Chamado
 
-### Buscar técnico por ID (GET /api/v1/tecnicos/1)
+* `id` (`number`): Identificador único gerado automaticamente pela API.
+* `titulo` (`string`): Resumo do problema ou solicitação (obrigatório).
+* `descricao` (`string`): Detalhamento técnico do chamado (obrigatório).
+* `status` (`string`): Estado atual do atendimento. Valores previstos: `ABERTO`, `EM_ANDAMENTO`, `CONCLUIDO` (na criação via `POST`, assume o status inicial `ABERTO`).
+* `tecnicoId` (`number`): Identificador de um técnico existente na base (obrigatório e validado por integridade referencial).
 
-curl -s http://localhost:1025/api/v1/tecnicos/1 | jq .
+### 🔐 Regras de Validação Essenciais
 
+* Campos obrigatórios ausentes ou inválidos em operações de criação/atualização retornam **`400 Bad Request`**.
+* Ao abrir ou atualizar um chamado informando `tecnicoId`, a API verifica se o técnico existe; se não existir, retorna **`400 Bad Request`**.
+* Requisições para um `:id` inexistente em rotas de consulta, atualização ou remoção retornam **`404 Not Found`**.
 
-### 2.3 Atualizar Técnicos — PUT e PATCH (200 OK)
+---
 
-### Atualização completa (PUT /api/v1/tecnicos/2)
+## 📡 5. Documentação dos Endpoints
 
-curl -s -X PUT http://localhost:1025/api/v1/tecnicos/2 -H "Content-Type: application/json" -d '{"nome": "Felipe Pereira Souza", "especialidade": "Infraestrutura"}' | jq .
+Todas as rotas estão versionadas sob o prefixo `/api/v1` e operam com payload no formato `application/json`.
 
+### 👨‍🔧 Módulo: Técnicos (`/api/v1/tecnicos`)
 
-### Atualização parcial da especialidade (PATCH /api/v1/tecnicos/1/especialidade)
+| Método | Endpoint | Descrição | Status Sucesso |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/tecnicos` | Lista todos os técnicos cadastrados | `200 OK` |
+| `GET` | `/api/v1/tecnicos?especialidade=Redes` | Filtra técnicos por especialidade (*Query Param*) | `200 OK` |
+| `GET` | `/api/v1/tecnicos/:id` | Busca um técnico específico pelo ID | `200 OK` |
+| `POST` | `/api/v1/tecnicos` | Cadastra um novo técnico | `201 Created` |
+| `PUT` | `/api/v1/tecnicos/:id` | Substitui todos os dados de um técnico | `200 OK` |
+| `PATCH` | `/api/v1/tecnicos/:id/especialidade` | Atualiza parcialmente apenas a especialidade | `200 OK` |
+| `DELETE` | `/api/v1/tecnicos/:id` | Remove um técnico da base | `200 OK` |
 
-curl -s -X PATCH http://localhost:1025/api/v1/tecnicos/1/especialidade -H "Content-Type: application/json" -d '{"especialidade": "Seguranca da Informacao"}' | jq .
+### 🎫 Módulo: Chamados (`/api/v1/chamados`)
 
+| Método | Endpoint | Descrição | Status Sucesso |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/chamados` | Lista todos os chamados registrados | `200 OK` |
+| `GET` | `/api/v1/chamados?status=ABERTO` | Filtra chamados por status (`ABERTO`, `EM_ANDAMENTO`, `CONCLUIDO`) | `200 OK` |
+| `GET` | `/api/v1/chamados?tecnicoId=1` | Filtra chamados atribuídos a um técnico específico | `200 OK` |
+| `GET` | `/api/v1/chamados/:id` | Busca um chamado específico pelo ID | `200 OK` |
+| `POST` | `/api/v1/chamados` | Abre um novo chamado (status inicial: `ABERTO`) | `201 Created` |
+| `PUT` | `/api/v1/chamados/:id` | Atualiza todos os dados de um chamado | `200 OK` |
+| `PATCH` | `/api/v1/chamados/:id/status` | Atualiza parcialmente apenas o status do chamado | `200 OK` |
+| `DELETE` | `/api/v1/chamados/:id` | Remove um chamado da base | `200 OK` |
 
-## 3. Módulo: Chamados (`/api/v1/chamados`)
+---
 
-### 3.1 Abrir Chamados — POST /api/v1/chamados (201 Created)
+## 🚦 6. Padrão de Respostas e Códigos HTTP
 
-### Abrir Chamado 1 vinculado ao Técnico 1
+* ✅ **`200 OK`**: Operação de consulta (`GET`), atualização completa (`PUT`), atualização parcial (`PATCH`) ou exclusão (`DELETE`) concluída com sucesso.
+* 🆕 **`201 Created`**: Novo recurso criado com sucesso no servidor (`POST`).
+* ⚠️ **`400 Bad Request`**: Erro de validação nos dados enviados pelo cliente (ex.: campo obrigatório ausente, payload inválido ou tentativa de vincular um chamado a um `tecnicoId` inexistente).
+* 🔎 **`404 Not Found`**: A rota existe, mas o identificador (`:id`) solicitado não foi encontrado na base.
 
-curl -s -X POST http://localhost:1025/api/v1/chamados -H "Content-Type: application/json" -d '{"titulo": "Queda de rede no setor B", "descricao": "Switch sem conectividade", "tecnicoId": 1}' | jq .
+> 💡 **Nota técnica sobre o cURL:** Utilizamos `-s` (*silent*) + `| jq .` para formatar o JSON nas operações de sucesso (`200`/`201`) e `-i -s` (sem `jq`) nos testes de erro (`400`/`404`) para exibir o cabeçalho HTTP bruto (`HTTP/1.1 400 Bad Request` / `HTTP/1.1 404 Not Found`) diretamente no terminal.
 
+---
 
-### Abrir Chamado 2 vinculado ao Técnico 2
+## 🎤 7. Roteiro Prático de Apresentação (Comandos cURL)
 
-curl -s -X POST http://localhost:1025/api/v1/chamados -H "Content-Type: application/json" -d '{"titulo": "Troca de SSD", "descricao": "Estacao de trabalho lenta", "tecnicoId": 2}' | jq .
+Siga esta ordem exata durante a demonstração ao vivo (*Live Coding*) para que os IDs (`1` e `2`) e os vínculos funcionem perfeitamente do início ao fim:
 
+### 🔹 Etapa 1: Módulo de Técnicos
 
-### 3.2 Consultar e Filtrar Chamados — GET /api/v1/chamados (200 OK)
+* **1.1 Cadastrar os dois técnicos (`POST` — `201 Created`)**
 
-### Listar todos os chamados (GET /api/v1/chamados)
+  ```bash
+  curl -s -X POST http://localhost:1025/api/v1/tecnicos \
+    -H "Content-Type: application/json" \
+    -d '{"nome": "Maria Eduarda Morelo", "especialidade": "Redes"}' | jq .
 
-curl -s http://localhost:1025/api/v1/chamados | jq .
+  curl -s -X POST http://localhost:1025/api/v1/tecnicos \
+    -H "Content-Type: application/json" \
+    -d '{"nome": "Felipe Souza", "especialidade": "Hardware"}' | jq .
+  ```
 
+* **1.2 Listar técnicos (`GET` — `200 OK`)**
 
-### Filtrar por status (GET /api/v1/chamados?status=ABERTO)
+  ```bash
+  curl -s http://localhost:1025/api/v1/tecnicos | jq .
+  ```
 
-curl -s "http://localhost:1025/api/v1/chamados?status=ABERTO" | jq .
+* **1.3 Atualizar técnicos (`PUT` e `PATCH` — `200 OK`)**
 
+  ```bash
+  curl -s -X PUT http://localhost:1025/api/v1/tecnicos/2 \
+    -H "Content-Type: application/json" \
+    -d '{"nome": "Felipe Pereira Souza", "especialidade": "Infraestrutura"}' | jq .
 
-### Filtrar por técnico responsável (GET /api/v1/chamados?tecnicoId=1)
+  curl -s -X PATCH http://localhost:1025/api/v1/tecnicos/1/especialidade \
+    -H "Content-Type: application/json" \
+    -d '{"especialidade": "Seguranca da Informacao"}' | jq .
+  ```
 
-curl -s "http://localhost:1025/api/v1/chamados?tecnicoId=1" | jq .
+### 🔹 Etapa 2: Módulo de Chamados
 
+* **2.1 Abrir os dois chamados (`POST` — `201 Created`)**
 
-### Buscar chamado por ID (GET /api/v1/chamados/1)
+  ```bash
+  curl -s -X POST http://localhost:1025/api/v1/chamados \
+    -H "Content-Type: application/json" \
+    -d '{"titulo": "Queda de rede no setor B", "descricao": "Switch sem conectividade", "tecnicoId": 1}' | jq .
 
-curl -s http://localhost:1025/api/v1/chamados/1 | jq .
+  curl -s -X POST http://localhost:1025/api/v1/chamados \
+    -H "Content-Type: application/json" \
+    -d '{"titulo": "Troca de SSD", "descricao": "Estacao de trabalho lenta", "tecnicoId": 2}' | jq .
+  ```
 
+* **2.2 Listar chamados (`GET` — `200 OK`)**
 
-### 3.3 Atualizar Chamados — PUT e PATCH (200 OK)
+  ```bash
+  curl -s http://localhost:1025/api/v1/chamados | jq .
+  ```
 
-### Atualização completa do chamado (PUT /api/v1/chamados/2)
+* **2.3 Atualizar chamados (`PUT` e `PATCH` — `200 OK`)**
 
-curl -s -X PUT http://localhost:1025/api/v1/chamados/2 -H "Content-Type: application/json" -d '{"titulo": "Troca de SSD NVMe", "descricao": "Instalacao de SSD 1TB concluida", "status": "EM_ANDAMENTO", "tecnicoId": 2}' | jq .
+  ```bash
+  curl -s -X PUT http://localhost:1025/api/v1/chamados/2 \
+    -H "Content-Type: application/json" \
+    -d '{"titulo": "Troca de SSD NVMe", "descricao": "Instalacao de SSD 1TB concluida", "status": "EM_ANDAMENTO", "tecnicoId": 2}' | jq .
 
+  curl -s -X PATCH http://localhost:1025/api/v1/chamados/1/status \
+    -H "Content-Type: application/json" \
+    -d '{"status": "CONCLUIDO"}' | jq .
+  ```
 
-### Atualização parcial de status (PATCH /api/v1/chamados/1/status)
+### 🔹 Etapa 3: Validação de Erros (`400` e `404`)
 
-curl -s -X PATCH http://localhost:1025/api/v1/chamados/1/status -H "Content-Type: application/json" -d '{"status": "CONCLUIDO"}' | jq .
+* **3.1 Erro `400 Bad Request` (um de técnico e um de chamado)**
 
+  ```bash
+  curl -i -s -X POST http://localhost:1025/api/v1/tecnicos \
+    -H "Content-Type: application/json" \
+    -d '{"nome": "Tecnico Incompleto"}'
 
-## 4. Testes de Validação e Erros (400 e 404)
+  curl -i -s -X POST http://localhost:1025/api/v1/chamados \
+    -H "Content-Type: application/json" \
+    -d '{"titulo": "Erro", "descricao": "Teste de validacao", "tecnicoId": 999}'
+  ```
 
-### 4.1 Erros de Validação — 400 Bad Request
+* **3.2 Erro `404 Not Found` (um de técnico e um de chamado)**
 
-### Campo obrigatório ausente (POST /api/v1/tecnicos)
+  ```bash
+  curl -i -s http://localhost:1025/api/v1/tecnicos/999
+  curl -i -s http://localhost:1025/api/v1/chamados/999
+  ```
 
-curl -i -s -X POST http://localhost:1025/api/v1/tecnicos -H "Content-Type: application/json" -d '{"nome": "Tecnico Incompleto"}'
+### 🔹 Etapa 4: Remoção de Registros (`DELETE` — `200 OK`)
 
+* **4.1 Apagar um chamado e um técnico**
 
-### Chamado vinculado a tecnicoId inexistente (POST /api/v1/chamados)
+  ```bash
+  curl -s -X DELETE http://localhost:1025/api/v1/chamados/2 | jq .
+  curl -s -X DELETE http://localhost:1025/api/v1/tecnicos/2 | jq .
+  ```
 
-curl -i -s -X POST http://localhost:1025/api/v1/chamados -H "Content-Type: application/json" -d '{"titulo": "Erro", "descricao": "Teste de validacao", "tecnicoId": 999}'
+---
 
+## 🧪 8. Automação de Testes (Script Bash)
 
-### 4.2 Recursos Inexistentes — 404 Not Found
+Para evitar testes manuais repetitivos e garantir que nenhuma alteração quebre funcionalidades existentes (teste de regressão), foi desenvolvido o script `testes_automacao.sh`.
 
-### Técnico inexistente (GET /api/v1/tecnicos/999)
+* ⚡ **Execução única:** Roda todos os 12 cenários sequencialmente em menos de 1 segundo.
+* 🔄 **Fluxo integrado:** Cria registros dinâmicos e já vincula chamados a eles na etapa seguinte.
+* 🗂️ **Evidência:** Salva toda a saída formatada no arquivo `resultado_execucao.log`.
 
-curl -i -s http://localhost:1025/api/v1/tecnicos/999
+```bash
+chmod +x testes_automacao.sh
+./testes_automacao.sh
+```
 
+Para inspecionar o log gerado após a execução:
 
-### Chamado inexistente (GET /api/v1/chamados/999)
+```bash
+cat resultado_execucao.log
+```
 
-curl -i -s http://localhost:1025/api/v1/chamados/999
+---
 
+## 🧠 9. Guia de Perguntas e Respostas (Arguição)
 
-## 5. Remoção de Registros — DELETE (200 OK)
+### 🎓 Perguntas Frequentes da Banca
 
-### Remover Chamado 2 (DELETE /api/v1/chamados/2)
+* **Qual a diferença entre `PUT` e `PATCH`?**
+  O `PUT` exige o envio do objeto completo para substituir o registro inteiro; caso falte algum campo, retorna `400`. O `PATCH` faz uma alteração parcial, modificando apenas um atributo específico (ex.: `status` ou `especialidade`).
 
-curl -s -X DELETE http://localhost:1025/api/v1/chamados/2 | jq .
+* **Por que retornar `400` para dados inválidos e `404` para ID inexistente?**
+  O `400 Bad Request` indica erro na regra de negócio ou *payload* malformado enviado pelo cliente. O `404 Not Found` indica que a requisição é válida, mas o recurso solicitado não existe na base.
 
+* **Por que usar `parseInt(req.params.id)`?**
+  Porque parâmetros de URL no Express chegam como `string` (`"1"`), enquanto os IDs armazenados em memória são `number` (`1`). Sem a conversão, a comparação estrita (`===`) falharia sempre.
 
-### Remover Técnico 2 (DELETE /api/v1/tecnicos/2)
+* **Qual a diferença entre `req.params` e `req.query`?**
+  `req.params` identifica um recurso específico obrigatório na rota (`/tecnicos/:id`), enquanto `req.query` aplica filtros opcionais na listagem (`?status=ABERTO`).
 
-curl -s -X DELETE http://localhost:1025/api/v1/tecnicos/2 | jq .
+* **Por que versionar as rotas com `/api/v1/`?**
+  Permite evoluir a API no futuro (criando uma `/api/v2/`) sem quebrar a compatibilidade com sistemas clientes que ainda consomem a versão `v1`.
+
+### ⚔️ Perguntas Estratégicas para Fazer a Outros Grupos
+
+1. *"No projeto de vocês, se alguém tentar cadastrar um registro vinculado a um ID pai inexistente, a API barra com status 400 ou aceita o vínculo?"*
+2. *"Vocês implementaram atualização parcial com `PATCH` ou toda alteração exige reenviar o objeto completo via `PUT`?"*
+3. *"Na rota `DELETE`, vocês optaram por retornar status 200 com um JSON de confirmação ou 204 No Content sem corpo?"*
+4. *"A rota de listagem (`GET`) de vocês suporta combinar múltiplos Query Params na mesma requisição?"*
+
+---
+
+## 🗺️ 10. Melhorias Futuras e Roadmap
+
+* 🗄️ Integração com banco de dados relacional (como PostgreSQL ou SQLite) ou ORM/Query Builder para persistência definitiva.
+* 🛡️ Adição de *middlewares* globais de validação de schema (ex.: Zod ou Joi) e tratamento centralizado de erros.
+* 📄 Documentação interativa com OpenAPI / Swagger UI.
+* 🔐 Autenticação e controle de permissões (ex.: JWT / *Role-Based Access Control*).
