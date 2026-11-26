@@ -1,5 +1,8 @@
 // [FLUXO] Importa o módulo Express para criar o servidor e gerenciar as rotas HTTP
 const express = require('express');
+const app = express();
+const PORT = 1025;
+
 
 // [FLUXO] Cria a instância principal da aplicação Express
 const app = express();
