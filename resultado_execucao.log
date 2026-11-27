@@ -1,6 +1,6 @@
 =================================================================
-   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
-   DATA DE EXECUCAO: Thu Nov  5 05:38:52 PM UTC 2026
+   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.
+   DATA DE EXECUCAO: sex 27 nov 2026 13:18:30 -03
 =================================================================
 
 --- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
@@ -19,6 +19,11 @@
     "id": 3,
     "nome": "Mariana Lima",
     "especialidade": "Hardware"
+  },
+  {
+    "id": 4,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
   }
 ]
 
@@ -27,7 +32,7 @@
 
 --- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
 {
-  "id": 4,
+  "id": 5,
   "nome": "Mariana Lima",
   "especialidade": "Hardware"
 }
@@ -38,11 +43,12 @@ X-Powered-By: Express
 Content-Type: application/json; charset=utf-8
 Content-Length: 60
 ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
-Date: Thu, 05 Nov 2026 17:38:52 GMT
+Date: Fri, 27 Nov 2026 16:18:30 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
 
 {"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
+
 --- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
 {
   "mensagem": "Tecnico atualizado com sucesso!",
@@ -65,61 +71,6 @@ Keep-Alive: timeout=5
 
 --- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
 [
-  {
-    "id": 3,
-    "titulo": "Troca de monitor",
-    "descricao": "Tela piscando no setor comercial",
-    "status": "ABERTO",
-    "tecnicoId": 3
-  }
-]
-
---- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
-{
-  "id": 4,
-  "titulo": "Troca de monitor",
-  "descricao": "Tela piscando no setor comercial",
-  "status": "ABERTO",
-  "tecnicoId": 3
-}
-
---- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
-{
-  "mensagem": "Status atualizado com sucesso!",
-  "chamado": {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
-    "status": "EM_ANDAMENTO",
-    "tecnicoId": 1
-  }
-}
-
---- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Type: application/json; charset=utf-8
-Content-Length: 51
-ETag: W/"33-oHQxcQWdDPD9ce7rLeIrZ4S1hUE"
-Date: Thu, 05 Nov 2026 17:38:52 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Chamado nao encontrado na base de dados."}
---- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
-{
-  "erro": "Chamado nao encontrado."
-}
-
---- [12/12] GET /chamados (Listagem final de chamados) ---
-[
-  {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
-    "status": "EM_ANDAMENTO",
-    "tecnicoId": 1
-  },
   {
     "id": 3,
     "titulo": "Troca de monitor",
@@ -136,253 +87,9 @@ Keep-Alive: timeout=5
   }
 ]
 
-=================================================================
-   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
-=================================================================
-=================================================================
-   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
-   DATA DE EXECUCAO: sex 13 nov 2026 05:08:30 -03
-=================================================================
-
---- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Security-Policy: default-src 'none'
-X-Content-Type-Options: nosniff
-Content-Type: text/html; charset=utf-8
-Content-Length: 155
-Date: Fri, 13 Nov 2026 08:08:30 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>Cannot POST /api/v1/tecnicos</pre>
-</body>
-</html>
-
---- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Security-Policy: default-src 'none'
-X-Content-Type-Options: nosniff
-Content-Type: text/html; charset=utf-8
-Content-Length: 157
-Date: Fri, 13 Nov 2026 08:08:30 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>Cannot GET /api/v1/chamados/99</pre>
-</body>
-</html>
-
---- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [12/12] GET /chamados (Listagem final de chamados) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
-=================================================================
-   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
-=================================================================
-=================================================================
-   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
-   DATA DE EXECUCAO: qui 19 nov 2026 06:43:51 -03
-=================================================================
-
---- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Security-Policy: default-src 'none'
-X-Content-Type-Options: nosniff
-Content-Type: text/html; charset=utf-8
-Content-Length: 155
-Date: Thu, 19 Nov 2026 09:43:51 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>Cannot POST /api/v1/tecnicos</pre>
-</body>
-</html>
-
---- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Security-Policy: default-src 'none'
-X-Content-Type-Options: nosniff
-Content-Type: text/html; charset=utf-8
-Content-Length: 157
-Date: Thu, 19 Nov 2026 09:43:51 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>Cannot GET /api/v1/chamados/99</pre>
-</body>
-</html>
-
---- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
---- [12/12] GET /chamados (Listagem final de chamados) ---
-jq: parse error: Invalid numeric literal at line 1, column 10
-
-=================================================================
-   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
-=================================================================
-=================================================================
-   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
-   DATA DE EXECUCAO: qui 19 nov 2026 06:47:05 -03
-=================================================================
-
---- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
-[
-  {
-    "id": 1,
-    "nome": "Carlos Silva",
-    "especialidade": "Redes"
-  },
-  {
-    "id": 2,
-    "nome": "Ana Souza",
-    "especialidade": "Sistemas"
-  }
-]
-
---- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
-[
-  {
-    "id": 1,
-    "nome": "Carlos Silva",
-    "especialidade": "Redes"
-  }
-]
-
---- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
-{
-  "id": 3,
-  "nome": "Mariana Lima",
-  "especialidade": "Hardware"
-}
-
---- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
-HTTP/1.1 400 Bad Request
-X-Powered-By: Express
-Content-Type: application/json; charset=utf-8
-Content-Length: 60
-ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
-Date: Thu, 19 Nov 2026 09:47:05 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
---- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
-{
-  "mensagem": "Tecnico atualizado com sucesso!",
-  "tecnico": {
-    "id": 1,
-    "nome": "Carlos Silva Santos",
-    "especialidade": "Seguranca da Informacao"
-  }
-}
-
---- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
-{
-  "mensagem": "Especialidade atualizada com sucesso!",
-  "tecnico": {
-    "id": 2,
-    "nome": "Ana Souza",
-    "especialidade": "DevOps"
-  }
-}
-
---- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
-[
-  {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
-    "status": "ABERTO",
-    "tecnicoId": 1
-  }
-]
-
 --- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
 {
-  "id": 3,
+  "id": 5,
   "titulo": "Troca de monitor",
   "descricao": "Tela piscando no setor comercial",
   "status": "ABERTO",
@@ -407,17 +114,13 @@ X-Powered-By: Express
 Content-Type: application/json; charset=utf-8
 Content-Length: 51
 ETag: W/"33-oHQxcQWdDPD9ce7rLeIrZ4S1hUE"
-Date: Thu, 19 Nov 2026 09:47:05 GMT
+Date: Fri, 27 Nov 2026 16:18:31 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
 
 {"erro":"Chamado nao encontrado na base de dados."}
---- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
-{
-  "mensagem": "Chamado ID 2 removido com sucesso."
-}
 
---- [12/12] GET /chamados (Listagem final de chamados) ---
+--- [11/12] GET /chamados (Listar todos os chamados atualizados) ---
 [
   {
     "id": 1,
@@ -425,6 +128,13 @@ Keep-Alive: timeout=5
     "descricao": "PC do setor financeiro sem rede",
     "status": "EM_ANDAMENTO",
     "tecnicoId": 1
+  },
+  {
+    "id": 2,
+    "titulo": "Impressora travada",
+    "descricao": "Impressora da recepcao nao imprime",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 2
   },
   {
     "id": 3,
@@ -432,137 +142,16 @@ Keep-Alive: timeout=5
     "descricao": "Tela piscando no setor comercial",
     "status": "ABERTO",
     "tecnicoId": 3
-  }
-]
-
-=================================================================
-   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
-=================================================================
-=================================================================
-   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
-   DATA DE EXECUCAO: qui 19 nov 2026 11:22:50 -03
-=================================================================
-
---- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
-[
-  {
-    "id": 1,
-    "nome": "Carlos Silva",
-    "especialidade": "Redes"
   },
   {
-    "id": 2,
-    "nome": "Ana Souza",
-    "especialidade": "Sistemas"
-  }
-]
-
---- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
-[
-  {
-    "id": 1,
-    "nome": "Carlos Silva",
-    "especialidade": "Redes"
-  }
-]
-
---- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
-{
-  "id": 3,
-  "nome": "Mariana Lima",
-  "especialidade": "Hardware"
-}
-
---- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
-HTTP/1.1 400 Bad Request
-X-Powered-By: Express
-Content-Type: application/json; charset=utf-8
-Content-Length: 60
-ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
-Date: Thu, 19 Nov 2026 14:22:50 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
---- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
-{
-  "mensagem": "Tecnico atualizado com sucesso!",
-  "tecnico": {
-    "id": 1,
-    "nome": "Carlos Silva Santos",
-    "especialidade": "Seguranca da Informacao"
-  }
-}
-
---- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
-{
-  "mensagem": "Especialidade atualizada com sucesso!",
-  "tecnico": {
-    "id": 2,
-    "nome": "Ana Souza",
-    "especialidade": "DevOps"
-  }
-}
-
---- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
-[
-  {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
+    "id": 4,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
     "status": "ABERTO",
-    "tecnicoId": 1
-  }
-]
-
---- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
-{
-  "id": 3,
-  "titulo": "Troca de monitor",
-  "descricao": "Tela piscando no setor comercial",
-  "status": "ABERTO",
-  "tecnicoId": 3
-}
-
---- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
-{
-  "mensagem": "Status atualizado com sucesso!",
-  "chamado": {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
-    "status": "EM_ANDAMENTO",
-    "tecnicoId": 1
-  }
-}
-
---- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
-HTTP/1.1 404 Not Found
-X-Powered-By: Express
-Content-Type: application/json; charset=utf-8
-Content-Length: 51
-ETag: W/"33-oHQxcQWdDPD9ce7rLeIrZ4S1hUE"
-Date: Thu, 19 Nov 2026 14:22:50 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-
-{"erro":"Chamado nao encontrado na base de dados."}
---- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
-{
-  "mensagem": "Chamado ID 2 removido com sucesso."
-}
-
---- [12/12] GET /chamados (Listagem final de chamados) ---
-[
-  {
-    "id": 1,
-    "titulo": "Sem acesso a internet",
-    "descricao": "PC do setor financeiro sem rede",
-    "status": "EM_ANDAMENTO",
-    "tecnicoId": 1
+    "tecnicoId": 3
   },
   {
-    "id": 3,
+    "id": 5,
     "titulo": "Troca de monitor",
     "descricao": "Tela piscando no setor comercial",
     "status": "ABERTO",
@@ -570,6 +159,17 @@ Keep-Alive: timeout=5
   }
 ]
 
+--- [12/12] DELETE /chamados/2 (Remover chamado ID 2) ---
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 49
+ETag: W/"31-qjPKCj5sXHuGZMtHc7MWHV7Vfy0"
+Date: Fri, 27 Nov 2026 16:18:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"mensagem":"Chamado ID 2 removido com sucesso."}
 =================================================================
-   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
+   FIM DA EXECUCAO DOS TESTES AUTOMATIZADOS
 =================================================================

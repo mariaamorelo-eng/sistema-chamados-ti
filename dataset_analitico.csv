@@ -1,3 +1,8 @@
-"ID","TITULO","STATUS","TECNICO_ID"
-1,"Sem acesso a internet","EM_ANDAMENTO",1
-3,"Troca de monitor","ABERTO",3
+"ID","TITULO","DESCRICAO","STATUS","TECNICO_ID"
+1,"Sem acesso a internet","PC do setor financeiro sem rede","EM_ANDAMENTO",1
+3,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
+4,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
+5,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
+6,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
+7,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
+8,"Troca de monitor","Tela piscando no setor comercial","ABERTO",3
