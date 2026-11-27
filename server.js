@@ -1,7 +1,5 @@
 // [FLUXO] Importa o módulo Express para criar o servidor e gerenciar as rotas HTTP
 const express = require('express');
-const app = express();
-const PORT = 1025;
 
 
 // [FLUXO] Cria a instância principal da aplicação Express
@@ -197,7 +195,7 @@ app.get('/api/v1/chamados/:id', (req, res) => {
 // [ERRO] Retorna HTTP 404 se o chamado não existir
     if (!chamado) {
         return res.status(404).json({ erro: "Chamado nao encontrado na base de dados." });
-    }:
+    };
 
 // [FLUXO] Retorna o chamado encontrado com status HTTP 200
     res.status(200).json(chamado);
