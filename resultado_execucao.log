@@ -573,3 +573,461 @@ Keep-Alive: timeout=5
 =================================================================
    SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
 =================================================================
+./testes_automacao.sh: linha 12: //: É um diretório
+=================================================================
+   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
+./testes_automacao.sh: linha 15: //: É um diretório
+   DATA DE EXECUCAO: sex 27 nov 2026 13:18:05 -03
+=================================================================
+
+--- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
+./testes_automacao.sh: linha 21: //: É um diretório
+[
+  {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  },
+  {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  },
+  {
+    "id": 3,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  }
+]
+
+--- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
+./testes_automacao.sh: linha 25: //: É um diretório
+[]
+
+--- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
+./testes_automacao.sh: linha 29: //: É um diretório
+{
+  "id": 4,
+  "nome": "Mariana Lima",
+  "especialidade": "Hardware"
+}
+
+--- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
+./testes_automacao.sh: linha 35: //: É um diretório
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
+Date: Fri, 27 Nov 2026 16:18:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
+--- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
+./testes_automacao.sh: linha 41: //: É um diretório
+{
+  "mensagem": "Tecnico atualizado com sucesso!",
+  "tecnico": {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  }
+}
+
+--- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
+./testes_automacao.sh: linha 47: //: É um diretório
+{
+  "mensagem": "Especialidade atualizada com sucesso!",
+  "tecnico": {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  }
+}
+
+--- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
+./testes_automacao.sh: linha 53: //: É um diretório
+[
+  {
+    "id": 3,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  }
+]
+
+--- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
+./testes_automacao.sh: linha 57: //: É um diretório
+{
+  "id": 4,
+  "titulo": "Troca de monitor",
+  "descricao": "Tela piscando no setor comercial",
+  "status": "ABERTO",
+  "tecnicoId": 3
+}
+
+--- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
+./testes_automacao.sh: linha 63: //: É um diretório
+{
+  "mensagem": "Status atualizado com sucesso!",
+  "chamado": {
+    "id": 1,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 1
+  }
+}
+
+--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
+./testes_automacao.sh: linha 69: erro de sintaxe próximo ao token inesperado `('
+./testes_automacao.sh: linha 69: `//[ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)'
+./testes_automacao.sh: linha 12: //: É um diretório
+=================================================================
+   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
+./testes_automacao.sh: linha 15: //: É um diretório
+   DATA DE EXECUCAO: sex 27 nov 2026 13:21:32 -03
+=================================================================
+
+--- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
+./testes_automacao.sh: linha 21: //: É um diretório
+[
+  {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  },
+  {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  },
+  {
+    "id": 3,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 4,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 5,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  }
+]
+
+--- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
+./testes_automacao.sh: linha 25: //: É um diretório
+[]
+
+--- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
+./testes_automacao.sh: linha 29: //: É um diretório
+{
+  "id": 6,
+  "nome": "Mariana Lima",
+  "especialidade": "Hardware"
+}
+
+--- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
+./testes_automacao.sh: linha 35: //: É um diretório
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
+Date: Fri, 27 Nov 2026 16:21:32 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
+--- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
+./testes_automacao.sh: linha 41: //: É um diretório
+{
+  "mensagem": "Tecnico atualizado com sucesso!",
+  "tecnico": {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  }
+}
+
+--- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
+./testes_automacao.sh: linha 47: //: É um diretório
+{
+  "mensagem": "Especialidade atualizada com sucesso!",
+  "tecnico": {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  }
+}
+
+--- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
+./testes_automacao.sh: linha 53: //: É um diretório
+[
+  {
+    "id": 3,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 4,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 5,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  }
+]
+
+--- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
+./testes_automacao.sh: linha 57: //: É um diretório
+{
+  "id": 6,
+  "titulo": "Troca de monitor",
+  "descricao": "Tela piscando no setor comercial",
+  "status": "ABERTO",
+  "tecnicoId": 3
+}
+
+--- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
+./testes_automacao.sh: linha 63: //: É um diretório
+{
+  "mensagem": "Status atualizado com sucesso!",
+  "chamado": {
+    "id": 1,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 1
+  }
+}
+
+--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
+./testes_automacao.sh: linha 70: erro de sintaxe próximo ao token inesperado `('
+./testes_automacao.sh: linha 70: `// [ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)'
+./testes_automacao.sh: linha 12: //: É um diretório
+=================================================================
+   AUTOMACAO DE TESTES HTTP - SISTEMA DE CHAMADOS DE T.I.       
+./testes_automacao.sh: linha 15: //: É um diretório
+   DATA DE EXECUCAO: sex 27 nov 2026 13:21:58 -03
+=================================================================
+
+--- [1/12] GET /tecnicos (Listar todos os tecnicos) ---
+./testes_automacao.sh: linha 21: //: É um diretório
+[
+  {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  },
+  {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  },
+  {
+    "id": 3,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 4,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 5,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 6,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  }
+]
+
+--- [2/12] GET /tecnicos?especialidade=Redes (Filtrar por Query Param) ---
+./testes_automacao.sh: linha 25: //: É um diretório
+[]
+
+--- [3/12] POST /tecnicos (Cadastrar novo tecnico - Status 201) ---
+./testes_automacao.sh: linha 29: //: É um diretório
+{
+  "id": 7,
+  "nome": "Mariana Lima",
+  "especialidade": "Hardware"
+}
+
+--- [4/12] POST /tecnicos (Teste de Validacao - Status 400 Bad Request) ---
+./testes_automacao.sh: linha 35: //: É um diretório
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+ETag: W/"3c-YQD7tLMXz3MTtEdmMfBScQaGezw"
+Date: Fri, 27 Nov 2026 16:21:58 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Campos 'nome' e 'especialidade' sao obrigatorios."}
+--- [5/12] PUT /tecnicos/1 (Substituir dados do tecnico ID 1) ---
+./testes_automacao.sh: linha 41: //: É um diretório
+{
+  "mensagem": "Tecnico atualizado com sucesso!",
+  "tecnico": {
+    "id": 1,
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
+  }
+}
+
+--- [6/12] PATCH /tecnicos/2/especialidade (Atualizacao parcial da especialidade) ---
+./testes_automacao.sh: linha 47: //: É um diretório
+{
+  "mensagem": "Especialidade atualizada com sucesso!",
+  "tecnico": {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "DevOps"
+  }
+}
+
+--- [7/12] GET /chamados?status=ABERTO (Filtrar chamados por status) ---
+./testes_automacao.sh: linha 53: //: É um diretório
+[
+  {
+    "id": 3,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 4,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 5,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 6,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  }
+]
+
+--- [8/12] POST /chamados (Abrir novo chamado vinculado ao tecnico 3) ---
+./testes_automacao.sh: linha 57: //: É um diretório
+{
+  "id": 7,
+  "titulo": "Troca de monitor",
+  "descricao": "Tela piscando no setor comercial",
+  "status": "ABERTO",
+  "tecnicoId": 3
+}
+
+--- [9/12] PATCH /chamados/1/status (Atualizar status do chamado 1 para EM_ANDAMENTO) ---
+./testes_automacao.sh: linha 63: //: É um diretório
+{
+  "mensagem": "Status atualizado com sucesso!",
+  "chamado": {
+    "id": 1,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 1
+  }
+}
+
+--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+ETag: W/"33-oHQxcQWdDPD9ce7rLeIrZ4S1hUE"
+Date: Fri, 27 Nov 2026 16:21:58 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"erro":"Chamado nao encontrado na base de dados."}
+--- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---
+./testes_automacao.sh: linha 73: //: É um diretório
+{
+  "erro": "Chamado nao encontrado."
+}
+
+--- [12/12] GET /chamados (Listagem final de chamados) ---
+./testes_automacao.sh: linha 77: //: É um diretório
+[
+  {
+    "id": 1,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 1
+  },
+  {
+    "id": 3,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 4,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 5,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 6,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 7,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  }
+]
+./testes_automacao.sh: linha 80: //: É um diretório
+
+=================================================================
+   SUITE DE TESTES CONCLUIDA! LOG SALVO EM: resultado_execucao.log           
+=================================================================

@@ -66,7 +66,7 @@ curl -s -X PATCH "$BASE_URL/chamados/1/status" \
   -d '{"status":"EM_ANDAMENTO"}' | jq .
 
 echo -e "\n--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---"
-//[ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)
+# [ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)
 curl -s -i -X GET "$BASE_URL/chamados/99"
 
 echo -e "\n--- [11/12] DELETE /chamados/2 (Remover chamado ID 2) ---"
