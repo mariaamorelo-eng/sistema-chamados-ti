@@ -2,5 +2,10 @@
 set -e
 
 cd "$HOME/sistema-chamados-ti"
-chmod +x ./exportar_dataset.sh
-./exportar_dataset.sh
+
+if ! curl -sf http://localhost:1025/api/v1/chamados >/dev/null 2>&1; then
+    nohup node server.js >/tmp/api_chamados.log 2>&1 &
+    sleep 1.5
+fi
+
+python3 ./painel_chamados.py

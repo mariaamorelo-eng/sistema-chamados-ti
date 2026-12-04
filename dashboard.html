@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BINARIO TECH — Dashboard de Chamados de T.I.</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 42, 0.88);
+      --surface-2: rgba(24, 35, 58, 0.75);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --red: #fb7185;
+      --yellow: #facc15;
+      --green: #34d399;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 28px 20px 44px;
+    }
+
+    .app { max-width: 1280px; margin: 0 auto; }
+
+    .topbar {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .topbar h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .topbar p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    select, button {
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      outline: none;
+    }
+
+    select { background: var(--surface-2); color: var(--text); cursor: pointer; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #06101c;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-ghost { background: var(--surface-2); color: var(--text); cursor: pointer; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent, var(--cyan));
+    }
+
+    .kpi-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-num { font-size: 2rem; font-weight: 800; margin-top: 8px; color: var(--accent, var(--text)); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 { font-size: 0.98rem; font-weight: 700; }
+    .panel-head span { font-size: 0.76rem; color: var(--muted); }
+
+    .vchart {
+      height: 210px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 14px;
+      padding-top: 26px;
+    }
+
+    .vcol {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .vval { font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
+
+    .vrail {
+      width: 38px;
+      max-width: 100%;
+      height: 140px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px 10px 4px 4px;
+      display: flex;
+      align-items: flex-end;
+      padding: 3px;
+    }
+
+    .vfill { width: 100%; border-radius: 7px 7px 3px 3px; transition: height 0.3s ease; }
+
+    .vname {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .tables-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) { .tables-grid { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.11); }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-aberto { background: rgba(251, 113, 133, 0.14); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.3); }
+    .pill-andamento { background: rgba(250, 204, 21, 0.14); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.3); }
+    .pill-concluido { background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .empty { color: var(--muted); text-align: center; padding: 20px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="brand-tag"><span class="dot-live"></span> Binario Tech · Monitor Web</div>
+        <h1>Dashboard Gerencial de Chamados de T.I.</h1>
+        <p id="status-bar">Conectando na API...</p>
+      </div>
+      <div class="controls">
+        <select id="filtro-status" onchange="renderizar()">
+          <option value="TODOS">Todos os status</option>
+          <option value="ABERTO">Aguardando (ABERTO)</option>
+          <option value="EM_ANDAMENTO">Em Atendimento (EM_ANDAMENTO)</option>
+          <option value="CONCLUIDO">Finalizado (CONCLUIDO)</option>
+        </select>
+        <button class="btn-ghost" onclick="exportarCsvBrowser()">Baixar CSV</button>
+        <button class="btn-primary" onclick="carregarDados()">Atualizar</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi" style="--accent: var(--red)">
+        <div class="kpi-title">Aguardando</div>
+        <div class="kpi-num" id="k-aberto">0</div>
+        <div class="kpi-sub" id="p-aberto">0,0% do total</div>
+      </div>
+      <div class="kpi" style="--accent: var(--yellow)">
+        <div class="kpi-title">Em Atendimento</div>
+        <div class="kpi-num" id="k-andamento">0</div>
+        <div class="kpi-sub" id="p-andamento">0,0% do total</div>
+      </div>
+      <div class="kpi" style="--accent: var(--green)">
+        <div class="kpi-title">Finalizados</div>
+        <div class="kpi-num" id="k-concluido">0</div>
+        <div class="kpi-sub" id="p-concluido">0,0% do total</div>
+      </div>
+      <div class="kpi" style="--accent: var(--cyan)">
+        <div class="kpi-title">Total de Chamados</div>
+        <div class="kpi-num" id="k-total">0</div>
+        <div class="kpi-sub" id="k-tecs">0 técnicos ativos</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Situação dos Chamados</h2><span>Gráfico vertical</span></div>
+        <div class="vchart" id="g-status"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Carga por Técnico</h2><span>Distribuição</span></div>
+        <div class="vchart" id="g-tecnicos"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Por Especialidade</h2><span>Áreas técnicas</span></div>
+        <div class="vchart" id="g-especialidades"></div>
+      </div>
+    </section>
+
+    <section class="tables-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Equipe Técnica</h2><span id="qtd-tec-label">0</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Técnico</th><th>Especialidade</th><th>Carga</th></tr></thead>
+            <tbody id="t-tecnicos"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Chamados Cadastrados</h2><span id="qtd-ch-label">0</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Status</th><th>Título</th><th>Técnico</th><th>Descrição</th></tr></thead>
+            <tbody id="t-chamados"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin + "/api/v1";
+    let dadosChamados = [];
+    let dadosTecnicos = [];
+
+    function pct(n, total) {
+      if (!total) return "0,0%";
+      return ((n / total) * 100).toFixed(1).replace(".", ",") + "%";
+    }
+
+    function normalizarStatus(st) {
+      const s = String(st || "ABERTO").trim().toUpperCase();
+      return s === "FINALIZADO" ? "CONCLUIDO" : s;
+    }
+
+    function pillStatus(st) {
+      const s = normalizarStatus(st);
+      if (s === "ABERTO") return '<span class="pill pill-aberto">● Aguardando</span>';
+      if (s === "EM_ANDAMENTO") return '<span class="pill pill-andamento">● Em Atendimento</span>';
+      if (s === "CONCLUIDO") return '<span class="pill pill-concluido">● Finalizado</span>';
+      return `<span class="pill">${s}</span>`;
+    }
+
+    function desenharColunas(containerId, itens, total) {
+      const el = document.getElementById(containerId);
+      if (!itens.length) {
+        el.innerHTML = '<div class="empty">Sem dados para exibir</div>';
+        return;
+      }
+      const maior = Math.max(...itens.map(i => i.qtd), 1);
+      el.innerHTML = itens.map(item => {
+        const altura = item.qtd <= 0 ? 0 : Math.max(10, Math.round((item.qtd / maior) * 100));
+        return `
+          <div class="vcol">
+            <div class="vval" style="color:${item.cor}">${item.qtd} · ${pct(item.qtd, total)}</div>
+            <div class="vrail"><div class="vfill" style="height:${altura}%;background:${item.cor}"></div></div>
+            <div class="vname">${item.nome}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderizar() {
+      const filtro = document.getElementById("filtro-status").value;
+      const lista = filtro === "TODOS"
+        ? dadosChamados
+        : dadosChamados.filter(c => normalizarStatus(c.status) === filtro);
+
+      const mapaTec = {};
+      dadosTecnicos.forEach(t => { if (t && t.id != null) mapaTec[Number(t.id)] = t; });
+
+      let aberto = 0, andamento = 0, concluido = 0;
+      const porTec = {};
+      const porEsp = {};
+
+      dadosChamados.forEach(c => {
+        const s = normalizarStatus(c.status);
+        if (s === "ABERTO") aberto++;
+        else if (s === "EM_ANDAMENTO") andamento++;
+        else if (s === "CONCLUIDO") concluido++;
+
+        const tid = c.tecnicoId != null ? Number(c.tecnicoId) : null;
+        const tec = tid != null ? mapaTec[tid] : null;
+        const esp = (tec && tec.especialidade) ? tec.especialidade : "Sem Especialidade";
+        porEsp[esp] = (porEsp[esp] || 0) + 1;
+
+        const chave = tid != null ? String(tid) : "sem";
+        porTec[chave] = (porTec[chave] || 0) + 1;
+      });
+
+      const total = dadosChamados.length;
+      document.getElementById("k-aberto").textContent = aberto;
+      document.getElementById("k-andamento").textContent = andamento;
+      document.getElementById("k-concluido").textContent = concluido;
+      document.getElementById("k-total").textContent = total;
+      document.getElementById("p-aberto").textContent = pct(aberto, total) + " do total";
+      document.getElementById("p-andamento").textContent = pct(andamento, total) + " do total";
+      document.getElementById("p-concluido").textContent = pct(concluido, total) + " do total";
+      document.getElementById("k-tecs").textContent = dadosTecnicos.length + " técnico(s) cadastrados";
+
+      desenharColunas("g-status", [
+        { nome: "Aguardando", qtd: aberto, cor: "var(--red)" },
+        { nome: "Em Atend.", qtd: andamento, cor: "var(--yellow)" },
+        { nome: "Finalizado", qtd: concluido, cor: "var(--green)" }
+      ], total);
+
+      desenharColunas("g-tecnicos", dadosTecnicos.map(t => ({
+        nome: `${t.nome} #${t.id}`,
+        qtd: porTec[String(t.id)] || 0,
+        cor: "var(--blue)"
+      })), total);
+
+      desenharColunas("g-especialidades", Object.entries(porEsp).map(([nome, qtd]) => ({
+        nome, qtd, cor: "var(--purple)"
+      })), total);
+
+      document.getElementById("qtd-tec-label").textContent = dadosTecnicos.length + " itens";
+      document.getElementById("t-tecnicos").innerHTML = dadosTecnicos.length
+        ? dadosTecnicos.map(t => {
+            const qtd = porTec[String(t.id)] || 0;
+            return `
+              <tr>
+                <td>#${t.id}</td>
+                <td><strong>${t.nome}</strong></td>
+                <td style="color:var(--purple);font-weight:600">${t.especialidade || "-"}</td>
+                <td style="color:var(--blue);font-weight:700">${qtd} (${pct(qtd, total)})</td>
+              </tr>
+            `;
+          }).join("")
+        : '<tr><td colspan="4" class="empty">Nenhum técnico cadastrado</td></tr>';
+
+      document.getElementById("qtd-ch-label").textContent = lista.length + " exibidos";
+      document.getElementById("t-chamados").innerHTML = lista.length
+        ? lista.map(c => {
+            const tid = c.tecnicoId != null ? Number(c.tecnicoId) : null;
+            const nomeTec = tid != null && mapaTec[tid]
+              ? mapaTec[tid].nome
+              : (tid != null ? `Técnico #${tid}` : "Sem Técnico");
+            return `
+              <tr>
+                <td>#${c.id}</td>
+                <td>${pillStatus(c.status)}</td>
+                <td><strong>${c.titulo || ""}</strong></td>
+                <td style="color:var(--blue);font-weight:600">${nomeTec}</td>
+                <td style="color:var(--muted)">${c.descricao || ""}</td>
+              </tr>
+            `;
+          }).join("")
+        : '<tr><td colspan="5" class="empty">Nenhum chamado encontrado para o filtro</td></tr>';
+    }
+
+    function exportarCsvBrowser() {
+      const linhas = [["ID", "TITULO", "DESCRICAO", "STATUS", "TECNICO_ID"]];
+      dadosChamados.forEach(c => {
+        linhas.push([
+          c.id ?? "",
+          '"' + String(c.titulo || "").replace(/"/g, '""') + '"',
+          '"' + String(c.descricao || "").replace(/"/g, '""') + '"',
+          c.status ?? "",
+          c.tecnicoId ?? "N/A"
+        ]);
+      });
+      const blob = new Blob([linhas.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dataset_analitico.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function carregarDados() {
+      try {
+        const [rCh, rTec] = await Promise.all([
+          fetch(`${API_BASE}/chamados`),
+          fetch(`${API_BASE}/tecnicos`)
+        ]);
+        const rawCh = await rCh.json();
+        const rawTec = await rTec.json();
+        dadosChamados = Array.isArray(rawCh) ? rawCh : (rawCh.chamados || rawCh.data || []);
+        dadosTecnicos = Array.isArray(rawTec) ? rawTec : (rawTec.tecnicos || rawTec.data || []);
+        renderizar();
+        document.getElementById("status-bar").textContent =
+          "API: " + API_BASE + " · Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+      } catch (err) {
+        document.getElementById("status-bar").textContent =
+          "Erro ao conectar em " + API_BASE + ": " + err.message;
+      }
+    }
+
+    carregarDados();
+    setInterval(carregarDados, 4000);
+  </script>
+</body>
+</html>
