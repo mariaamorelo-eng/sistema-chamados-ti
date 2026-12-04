@@ -6,6 +6,7 @@
   <title>BINARIO TECH — Dashboard de Chamados de T.I.</title>
   <style>
     :root {
+      /* Mude aqui as cores principais do dashboard */
       --bg: #070b14;
       --surface: rgba(17, 25, 42, 0.88);
       --surface-2: rgba(24, 35, 58, 0.75);
@@ -77,6 +78,7 @@
 
     .topbar h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
     .topbar p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .authors { color: var(--cyan); font-size: 0.82rem; font-weight: 600; margin-top: 6px; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -132,7 +134,7 @@
 
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -161,7 +163,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-around;
-      gap: 14px;
+      gap: 12px;
       padding-top: 26px;
     }
 
@@ -174,7 +176,7 @@
       justify-content: flex-end;
     }
 
-    .vval { font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .vval { font-size: 0.76rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
 
     .vrail {
       width: 38px;
@@ -192,7 +194,7 @@
 
     .vname {
       margin-top: 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-weight: 600;
       text-align: center;
@@ -227,6 +229,13 @@
     .pill-andamento { background: rgba(250, 204, 21, 0.14); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.3); }
     .pill-concluido { background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
     .empty { color: var(--muted); text-align: center; padding: 20px; font-size: 0.85rem; }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
   </style>
 </head>
 <body>
@@ -236,10 +245,12 @@
         <div class="brand-tag"><span class="dot-live"></span> Binario Tech · Monitor Web</div>
         <h1>Dashboard Gerencial de Chamados de T.I.</h1>
         <p id="status-bar">Conectando na API...</p>
+        <div class="authors">Autores: Felipe Pereira Limeira de Souza &amp; Maria Eduarda Morelo Dias</div>
       </div>
       <div class="controls">
         <select id="filtro-status" onchange="renderizar()">
           <option value="TODOS">Todos os status</option>
+          <option value="SEMANA_PASSADA">Chamados da semana passada</option>
           <option value="ABERTO">Aguardando (ABERTO)</option>
           <option value="EM_ANDAMENTO">Em Atendimento (EM_ANDAMENTO)</option>
           <option value="CONCLUIDO">Finalizado (CONCLUIDO)</option>
@@ -285,6 +296,10 @@
         <div class="panel-head"><h2>Por Especialidade</h2><span>Áreas técnicas</span></div>
         <div class="vchart" id="g-especialidades"></div>
       </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Atribuição</h2><span>Com vs. Sem Técnico</span></div>
+        <div class="vchart" id="g-atribuicao"></div>
+      </div>
     </section>
 
     <section class="tables-grid">
@@ -307,6 +322,10 @@
         </div>
       </div>
     </section>
+
+    <footer>
+      Desenvolvido por Felipe Pereira Limeira de Souza e Maria Eduarda Morelo Dias
+    </footer>
   </div>
 
   <script>
@@ -314,14 +333,26 @@
     let dadosChamados = [];
     let dadosTecnicos = [];
 
+    function extrairLista(raw, chaves) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && typeof raw === "object") {
+        for (const k of chaves) {
+          if (Array.isArray(raw[k])) return raw[k];
+        }
+      }
+      return [];
+    }
+
     function pct(n, total) {
       if (!total) return "0,0%";
       return ((n / total) * 100).toFixed(1).replace(".", ",") + "%";
     }
 
     function normalizarStatus(st) {
-      const s = String(st || "ABERTO").trim().toUpperCase();
-      return s === "FINALIZADO" ? "CONCLUIDO" : s;
+      const s = String(st || "ABERTO").trim().toUpperCase().replace(/\s+/g, "_");
+      if (s === "FINALIZADO" || s === "CONCLUÍDO" || s === "FECHADO") return "CONCLUIDO";
+      if (s === "EM_ATENDIMENTO" || s === "ANDAMENTO") return "EM_ANDAMENTO";
+      return s;
     }
 
     function pillStatus(st) {
@@ -351,31 +382,71 @@
       }).join("");
     }
 
+    function extrairDataChamado(c) {
+      if (!c || typeof c !== "object") return null;
+      const campos = [
+        "dataAbertura", "data_abertura", "criadoEm", "criado_em",
+        "createdAt", "created_at", "data", "date", "timestamp"
+      ];
+      for (const k of campos) {
+        if (c[k]) {
+          const d = new Date(c[k]);
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+      }
+      return null;
+    }
+
+    function ehDaSemanaPassada(c) {
+      const d = extrairDataChamado(c);
+      if (!d) return false;
+      const agora = new Date();
+      const hojeMeiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+      const diaSemana = hojeMeiaNoite.getDay(); // 0=Dom, 1=Seg...
+      const diffSegundaAtual = diaSemana === 0 ? 6 : diaSemana - 1;
+      const inicioSemanaAtual = new Date(hojeMeiaNoite);
+      inicioSemanaAtual.setDate(hojeMeiaNoite.getDate() - diffSegundaAtual);
+
+      const inicioSemanaPassada = new Date(inicioSemanaAtual);
+      inicioSemanaPassada.setDate(inicioSemanaAtual.getDate() - 7);
+
+      return d >= inicioSemanaPassada && d < inicioSemanaAtual;
+    }
+
     function renderizar() {
       const filtro = document.getElementById("filtro-status").value;
       const lista = filtro === "TODOS"
         ? dadosChamados
-        : dadosChamados.filter(c => normalizarStatus(c.status) === filtro);
+        : filtro === "SEMANA_PASSADA"
+          ? dadosChamados.filter(c => ehDaSemanaPassada(c))
+          : dadosChamados.filter(c => normalizarStatus(c.status ?? c.situacao) === filtro);
 
       const mapaTec = {};
-      dadosTecnicos.forEach(t => { if (t && t.id != null) mapaTec[Number(t.id)] = t; });
+      dadosTecnicos.forEach(t => {
+        if (t && t.id != null) mapaTec[Number(t.id)] = t;
+      });
 
       let aberto = 0, andamento = 0, concluido = 0;
+      let comTec = 0, semTec = 0;
       const porTec = {};
       const porEsp = {};
 
       dadosChamados.forEach(c => {
-        const s = normalizarStatus(c.status);
+        const s = normalizarStatus(c.status ?? c.situacao);
         if (s === "ABERTO") aberto++;
         else if (s === "EM_ANDAMENTO") andamento++;
         else if (s === "CONCLUIDO") concluido++;
 
-        const tid = c.tecnicoId != null ? Number(c.tecnicoId) : null;
-        const tec = tid != null ? mapaTec[tid] : null;
-        const esp = (tec && tec.especialidade) ? tec.especialidade : "Sem Especialidade";
+        const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? null;
+        const tid = rawTid !== null && rawTid !== "" ? Number(rawTid) : null;
+        const temTec = tid !== null && !Number.isNaN(tid);
+        if (temTec) comTec++; else semTec++;
+
+        const tec = temTec ? mapaTec[tid] : null;
+        const esp = (tec && (tec.especialidade ?? tec.area)) ? (tec.especialidade ?? tec.area) : "Sem Especialidade";
         porEsp[esp] = (porEsp[esp] || 0) + 1;
 
-        const chave = tid != null ? String(tid) : "sem";
+        const chave = temTec ? String(tid) : "sem";
         porTec[chave] = (porTec[chave] || 0) + 1;
       });
 
@@ -396,7 +467,7 @@
       ], total);
 
       desenharColunas("g-tecnicos", dadosTecnicos.map(t => ({
-        nome: `${t.nome} #${t.id}`,
+        nome: `${t.nome ?? t.name ?? "Técnico"} #${t.id}`,
         qtd: porTec[String(t.id)] || 0,
         cor: "var(--blue)"
       })), total);
@@ -405,15 +476,22 @@
         nome, qtd, cor: "var(--purple)"
       })), total);
 
+      desenharColunas("g-atribuicao", [
+        { nome: "Com Técnico", qtd: comTec, cor: "var(--cyan)" },
+        { nome: "Sem Técnico", qtd: semTec, cor: "var(--indigo)" }
+      ], total);
+
       document.getElementById("qtd-tec-label").textContent = dadosTecnicos.length + " itens";
       document.getElementById("t-tecnicos").innerHTML = dadosTecnicos.length
         ? dadosTecnicos.map(t => {
             const qtd = porTec[String(t.id)] || 0;
+            const nome = t.nome ?? t.name ?? "Técnico";
+            const esp = t.especialidade ?? t.area ?? "-";
             return `
               <tr>
                 <td>#${t.id}</td>
-                <td><strong>${t.nome}</strong></td>
-                <td style="color:var(--purple);font-weight:600">${t.especialidade || "-"}</td>
+                <td><strong>${nome}</strong></td>
+                <td style="color:var(--purple);font-weight:600">${esp}</td>
                 <td style="color:var(--blue);font-weight:700">${qtd} (${pct(qtd, total)})</td>
               </tr>
             `;
@@ -423,17 +501,20 @@
       document.getElementById("qtd-ch-label").textContent = lista.length + " exibidos";
       document.getElementById("t-chamados").innerHTML = lista.length
         ? lista.map(c => {
-            const tid = c.tecnicoId != null ? Number(c.tecnicoId) : null;
-            const nomeTec = tid != null && mapaTec[tid]
-              ? mapaTec[tid].nome
-              : (tid != null ? `Técnico #${tid}` : "Sem Técnico");
+            const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? null;
+            const tid = rawTid !== null && rawTid !== "" ? Number(rawTid) : null;
+            const nomeTec = tid !== null && !Number.isNaN(tid) && mapaTec[tid]
+              ? (mapaTec[tid].nome ?? mapaTec[tid].name)
+              : (tid !== null && !Number.isNaN(tid) ? `Técnico #${tid}` : "Sem Técnico");
+            const titulo = c.titulo ?? c.title ?? "";
+            const desc = c.descricao ?? c.description ?? "";
             return `
               <tr>
                 <td>#${c.id}</td>
-                <td>${pillStatus(c.status)}</td>
-                <td><strong>${c.titulo || ""}</strong></td>
+                <td>${pillStatus(c.status ?? c.situacao)}</td>
+                <td><strong>${titulo}</strong></td>
                 <td style="color:var(--blue);font-weight:600">${nomeTec}</td>
-                <td style="color:var(--muted)">${c.descricao || ""}</td>
+                <td style="color:var(--muted)">${desc}</td>
               </tr>
             `;
           }).join("")
@@ -443,12 +524,13 @@
     function exportarCsvBrowser() {
       const linhas = [["ID", "TITULO", "DESCRICAO", "STATUS", "TECNICO_ID"]];
       dadosChamados.forEach(c => {
+        const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? "N/A";
         linhas.push([
           c.id ?? "",
-          '"' + String(c.titulo || "").replace(/"/g, '""') + '"',
-          '"' + String(c.descricao || "").replace(/"/g, '""') + '"',
-          c.status ?? "",
-          c.tecnicoId ?? "N/A"
+          '"' + String(c.titulo ?? c.title ?? "").replace(/"/g, '""') + '"',
+          '"' + String(c.descricao ?? c.description ?? "").replace(/"/g, '""') + '"',
+          c.status ?? c.situacao ?? "",
+          rawTid
         ]);
       });
       const blob = new Blob([linhas.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -466,16 +548,23 @@
           fetch(`${API_BASE}/chamados`),
           fetch(`${API_BASE}/tecnicos`)
         ]);
+        if (!rCh.ok) throw new Error(`Chamados HTTP ${rCh.status}`);
         const rawCh = await rCh.json();
-        const rawTec = await rTec.json();
-        dadosChamados = Array.isArray(rawCh) ? rawCh : (rawCh.chamados || rawCh.data || []);
-        dadosTecnicos = Array.isArray(rawTec) ? rawTec : (rawTec.tecnicos || rawTec.data || []);
+        dadosChamados = extrairLista(rawCh, ["chamados", "data", "items"]);
+
+        if (rTec.ok) {
+          const rawTec = await rTec.json();
+          dadosTecnicos = extrairLista(rawTec, ["tecnicos", "data", "items"]);
+        } else {
+          dadosTecnicos = [];
+        }
+
         renderizar();
         document.getElementById("status-bar").textContent =
-          "API: " + API_BASE + " · Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+          "HTTP 200 · " + API_BASE + " · " + dadosChamados.length + " chamado(s) · Atualizado às " + new Date().toLocaleTimeString("pt-BR");
       } catch (err) {
         document.getElementById("status-bar").textContent =
-          "Erro ao conectar em " + API_BASE + ": " + err.message;
+          "Falha ao ler API em " + API_BASE + ": " + err.message;
       }
     }
 
