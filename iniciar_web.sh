@@ -3,7 +3,7 @@ set -e
 
 cd "$HOME/sistema-chamados-ti"
 
-if ! curl -sf http://localhost:1025/api/v1/chamados >/dev/null 2>&1; then
+if ! curl -sf http://127.0.0.1:1025/api/v1/chamados >/dev/null 2>&1; then
     nohup node server.js >/tmp/api_chamados.log 2>&1 &
     sleep 1.5
 fi

@@ -3,573 +3,634 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BINARIO TECH — Dashboard de Chamados de T.I.</title>
+  <title>Dashboard Gerencial de Chamados de T.I.</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      /* Mude aqui as cores principais do dashboard */
-      --bg: #070b14;
-      --surface: rgba(17, 25, 42, 0.88);
-      --surface-2: rgba(24, 35, 58, 0.75);
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --indigo: #818cf8;
-      --red: #fb7185;
-      --yellow: #facc15;
-      --green: #34d399;
-      --blue: #60a5fa;
-      --purple: #c084fc;
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223e;
+      --text: #e6ecff;
+      --muted: #93a2c8;
+      --border: rgba(147, 162, 200, 0.16);
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body.light {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
 
     body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.14), transparent 38%),
-        var(--bg);
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding: 28px 20px 44px;
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
     }
 
-    .app { max-width: 1280px; margin: 0 auto; }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
 
-    .topbar {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 26px;
+    body.tv-mode .container {
+      max-width: 1680px;
+      padding: 28px;
+    }
+
+    body.tv-mode .kpi-value {
+      font-size: 2.2rem;
+    }
+
+    body.tv-mode table {
+      font-size: 1.02rem;
+    }
+
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-      margin-bottom: 20px;
-    }
-
-    .brand-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-    }
-
-    .topbar h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
-    .topbar p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .authors { color: var(--cyan); font-size: 0.82rem; font-weight: 600; margin-top: 6px; }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    select, button {
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      outline: none;
-    }
-
-    select { background: var(--surface-2); color: var(--text); cursor: pointer; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      color: #06101c;
-      border: none;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-ghost { background: var(--surface-2); color: var(--text); cursor: pointer; }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .kpi {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .kpi::after {
-      content: "";
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 100%;
-      height: 3px;
-      background: var(--accent, var(--cyan));
-    }
-
-    .kpi-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi-num { font-size: 2rem; font-weight: 800; margin-top: 8px; color: var(--accent, var(--text)); }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
       margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
     }
 
-    .panel-head h2 { font-size: 0.98rem; font-weight: 700; }
-    .panel-head span { font-size: 0.76rem; color: var(--muted); }
-
-    .vchart {
-      height: 210px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-around;
-      gap: 12px;
-      padding-top: 26px;
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
     }
 
-    .vcol {
-      flex: 1;
-      height: 100%;
+    .meta-row {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-    }
-
-    .vval { font-size: 0.76rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
-
-    .vrail {
-      width: 38px;
-      max-width: 100%;
-      height: 140px;
-      background: rgba(148, 163, 184, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 10px 10px 4px 4px;
-      display: flex;
-      align-items: flex-end;
-      padding: 3px;
-    }
-
-    .vfill { width: 100%; border-radius: 7px 7px 3px 3px; transition: height 0.3s ease; }
-
-    .vname {
-      margin-top: 10px;
-      font-size: 0.78rem;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.25;
     }
 
-    .tables-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.5fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 980px) { .tables-grid { grid-template-columns: 1fr; } }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.11); }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
-
-    .pill {
+    .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
     }
 
-    .pill-aberto { background: rgba(251, 113, 133, 0.14); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.3); }
-    .pill-andamento { background: rgba(250, 204, 21, 0.14); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.3); }
-    .pill-concluido { background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
-    .empty { color: var(--muted); text-align: center; padding: 20px; font-size: 0.85rem; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
 
-    footer {
-      margin-top: 22px;
-      text-align: center;
+    .badge.offline .dot {
+      background: var(--danger);
+    }
+
+    .badge.warn .dot {
+      background: var(--warn);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
       color: var(--muted);
       font-size: 0.8rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .st-ABERTO { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .st-EM_ANDAMENTO { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .st-CONCLUIDO, .st-FECHADO, .st-RESOLVIDO { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+    .copy-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    footer {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .actions, .filters, .copy-btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi, header, footer { box-shadow: none; border-color: #ddd; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div>
-        <div class="brand-tag"><span class="dot-live"></span> Binario Tech · Monitor Web</div>
+  <div class="container">
+    <header>
+      <div class="title-group">
         <h1>Dashboard Gerencial de Chamados de T.I.</h1>
-        <p id="status-bar">Conectando na API...</p>
-        <div class="authors">Autores: Felipe Pereira Limeira de Souza &amp; Maria Eduarda Morelo Dias</div>
+        <div class="meta-row">
+          <span id="healthBadge" class="badge warn"><span class="dot"></span><span id="healthText">Verificando API...</span></span>
+          <span id="lastSync">Última atualização: --:--:--</span>
+          <span>Auto-refresh: 4s</span>
+        </div>
       </div>
-      <div class="controls">
-        <select id="filtro-status" onchange="renderizar()">
-          <option value="TODOS">Todos os status</option>
-          <option value="SEMANA_PASSADA">Chamados da semana passada</option>
-          <option value="ABERTO">Aguardando (ABERTO)</option>
-          <option value="EM_ANDAMENTO">Em Atendimento (EM_ANDAMENTO)</option>
-          <option value="CONCLUIDO">Finalizado (CONCLUIDO)</option>
-        </select>
-        <button class="btn-ghost" onclick="exportarCsvBrowser()">Baixar CSV</button>
-        <button class="btn-primary" onclick="carregarDados()">Atualizar</button>
+
+      <div class="actions">
+        <button id="btnRefresh" class="primary" type="button">Atualizar agora</button>
+        <button id="btnExport" type="button">Exportar CSV</button>
+        <button id="btnTvMode" type="button">Modo TV</button>
+        <button id="btnTheme" type="button">Tema</button>
+        <button id="btnPrint" type="button">Imprimir</button>
       </div>
     </header>
 
+    <div id="alertBanner" class="alert-banner"></div>
+
     <section class="kpis">
-      <div class="kpi" style="--accent: var(--red)">
-        <div class="kpi-title">Aguardando</div>
-        <div class="kpi-num" id="k-aberto">0</div>
-        <div class="kpi-sub" id="p-aberto">0,0% do total</div>
-      </div>
-      <div class="kpi" style="--accent: var(--yellow)">
-        <div class="kpi-title">Em Atendimento</div>
-        <div class="kpi-num" id="k-andamento">0</div>
-        <div class="kpi-sub" id="p-andamento">0,0% do total</div>
-      </div>
-      <div class="kpi" style="--accent: var(--green)">
-        <div class="kpi-title">Finalizados</div>
-        <div class="kpi-num" id="k-concluido">0</div>
-        <div class="kpi-sub" id="p-concluido">0,0% do total</div>
-      </div>
-      <div class="kpi" style="--accent: var(--cyan)">
-        <div class="kpi-title">Total de Chamados</div>
-        <div class="kpi-num" id="k-total">0</div>
-        <div class="kpi-sub" id="k-tecs">0 técnicos ativos</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Total Filtrado</div><div id="kpiTotal" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Abertos</div><div id="kpiAbertos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Em Andamento</div><div id="kpiAndamento" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Concluídos</div><div id="kpiConcluidos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Taxa de Conclusão</div><div id="kpiTaxa" class="kpi-value">0%</div></div>
     </section>
 
-    <section class="charts-grid">
-      <div class="panel">
-        <div class="panel-head"><h2>Situação dos Chamados</h2><span>Gráfico vertical</span></div>
-        <div class="vchart" id="g-status"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>Carga por Técnico</h2><span>Distribuição</span></div>
-        <div class="vchart" id="g-tecnicos"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>Por Especialidade</h2><span>Áreas técnicas</span></div>
-        <div class="vchart" id="g-especialidades"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>Atribuição</h2><span>Com vs. Sem Técnico</span></div>
-        <div class="vchart" id="g-atribuicao"></div>
-      </div>
+    <section class="filters">
+      <input id="searchInput" type="search" placeholder="Buscar por ID, título ou descrição..." />
+      <select id="statusFilter">
+        <option value="ALL">Todos os status</option>
+        <option value="ABERTO">ABERTO</option>
+        <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+        <option value="CONCLUIDO">CONCLUIDO</option>
+        <option value="FECHADO">FECHADO</option>
+      </select>
+      <select id="techFilter">
+        <option value="ALL">Todos os técnicos</option>
+      </select>
+      <select id="specFilter">
+        <option value="ALL">Todas as especialidades</option>
+      </select>
+      <select id="periodFilter">
+        <option value="ALL">Todo o período</option>
+        <option value="LAST_WEEK">Últimos 7 dias (semana passada)</option>
+      </select>
     </section>
 
-    <section class="tables-grid">
-      <div class="panel">
-        <div class="panel-head"><h2>Equipe Técnica</h2><span id="qtd-tec-label">0</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Técnico</th><th>Especialidade</th><th>Carga</th></tr></thead>
-            <tbody id="t-tecnicos"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>Chamados Cadastrados</h2><span id="qtd-ch-label">0</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Status</th><th>Título</th><th>Técnico</th><th>Descrição</th></tr></thead>
-            <tbody id="t-chamados"></tbody>
-          </table>
-        </div>
+    <section class="charts">
+      <div class="card"><h2>Chamados por Status</h2><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div>
+      <div class="card"><h2>Carga por Técnico</h2><div class="chart-wrap"><canvas id="chartTech"></canvas></div></div>
+      <div class="card"><h2>Especialidade dos Técnicos</h2><div class="chart-wrap"><canvas id="chartSpec"></canvas></div></div>
+      <div class="card"><h2>Atribuição de Chamados</h2><div class="chart-wrap"><canvas id="chartAttr"></canvas></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Chamados Detalhados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id">ID</th>
+              <th data-sort="titulo">Título</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="tecnico">Técnico</th>
+              <th data-sort="especialidade">Especialidade</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody"></tbody>
+        </table>
       </div>
     </section>
 
     <footer>
-      Desenvolvido por Felipe Pereira Limeira de Souza e Maria Eduarda Morelo Dias
+      <div><strong>Autores:</strong> Felipe Pereira Limeira de Souza &amp; Maria Eduarda Morelo Dias</div>
+      <div><strong>Arquitetura:</strong> Navegador → Proxy (:8080) → API Chamados (:1025)</div>
     </footer>
   </div>
 
   <script>
-    const API_BASE = window.location.origin + "/api/v1";
-    let dadosChamados = [];
-    let dadosTecnicos = [];
+    const state = {
+      chamados: [],
+      tecnicos: [],
+      sortKey: "id",
+      sortAsc: true
+    };
 
-    function extrairLista(raw, chaves) {
-      if (Array.isArray(raw)) return raw;
-      if (raw && typeof raw === "object") {
-        for (const k of chaves) {
-          if (Array.isArray(raw[k])) return raw[k];
+    const charts = {};
+
+    function createChart(canvasId, type, labels, data, label) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      if (charts[canvasId]) charts[canvasId].destroy();
+      charts[canvasId] = new Chart(ctx, {
+        type,
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            backgroundColor: ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: type === "doughnut" || type === "pie" } }
         }
-      }
-      return [];
+      });
     }
 
-    function pct(n, total) {
-      if (!total) return "0,0%";
-      return ((n / total) * 100).toFixed(1).replace(".", ",") + "%";
+    function parseDateSafe(item) {
+      const raw = item.criadoEm || item.createdAt || item.dataCriacao || item.data;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    function normalizarStatus(st) {
-      const s = String(st || "ABERTO").trim().toUpperCase().replace(/\s+/g, "_");
-      if (s === "FINALIZADO" || s === "CONCLUÍDO" || s === "FECHADO") return "CONCLUIDO";
-      if (s === "EM_ATENDIMENTO" || s === "ANDAMENTO") return "EM_ANDAMENTO";
-      return s;
+    function getFilteredData() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const tech = document.getElementById("techFilter").value;
+      const spec = document.getElementById("specFilter").value;
+      const period = document.getElementById("periodFilter").value;
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+      const techMap = new Map(state.tecnicos.map(t => [String(t.id), t]));
+
+      return state.chamados
+        .map(c => {
+          const t = techMap.get(String(c.tecnicoId));
+          return {
+            ...c,
+            tecnicoNome: t ? t.nome : (c.tecnicoId ? `Técnico #${c.tecnicoId}` : "Não atribuído"),
+            especialidade: t ? (t.especialidade || "Geral") : "N/A",
+            _date: parseDateSafe(c)
+          };
+        })
+        .filter(item => {
+          if (st !== "ALL" && String(item.status || "").toUpperCase() !== st) return false;
+          if (tech !== "ALL" && String(item.tecnicoId || "") !== tech) return false;
+          if (spec !== "ALL" && String(item.especialidade || "") !== spec) return false;
+          if (period === "LAST_WEEK" && item._date && item._date.getTime() < sevenDaysAgo) return false;
+          if (q) {
+            const hay = `${item.id ?? ""} ${item.titulo ?? ""} ${item.descricao ?? ""} ${item.tecnicoNome}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const k = state.sortKey;
+          const va = k === "tecnico" ? a.tecnicoNome : k === "especialidade" ? a.especialidade : (a[k] ?? "");
+          const vb = k === "tecnico" ? b.tecnicoNome : k === "especialidade" ? b.especialidade : (b[k] ?? "");
+          if (typeof va === "number" && typeof vb === "number") {
+            return state.sortAsc ? va - vb : vb - va;
+          }
+          return state.sortAsc
+            ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
+            : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
+        });
     }
 
-    function pillStatus(st) {
-      const s = normalizarStatus(st);
-      if (s === "ABERTO") return '<span class="pill pill-aberto">● Aguardando</span>';
-      if (s === "EM_ANDAMENTO") return '<span class="pill pill-andamento">● Em Atendimento</span>';
-      if (s === "CONCLUIDO") return '<span class="pill pill-concluido">● Finalizado</span>';
-      return `<span class="pill">${s}</span>`;
+    function updateFilterOptions() {
+      const techSel = document.getElementById("techFilter");
+      const specSel = document.getElementById("specFilter");
+      const prevTech = techSel.value;
+      const prevSpec = specSel.value;
+
+      techSel.innerHTML = `<option value="ALL">Todos os técnicos</option>` +
+        state.tecnicos.map(t => `<option value="${t.id}">${t.nome}</option>`).join("");
+
+      const specs = [...new Set(state.tecnicos.map(t => t.especialidade).filter(Boolean))];
+      specSel.innerHTML = `<option value="ALL">Todas as especialidades</option>` +
+        specs.map(s => `<option value="${s}">${s}</option>`).join("");
+
+      if ([...techSel.options].some(o => o.value === prevTech)) techSel.value = prevTech;
+      if ([...specSel.options].some(o => o.value === prevSpec)) specSel.value = prevSpec;
     }
 
-    function desenharColunas(containerId, itens, total) {
-      const el = document.getElementById(containerId);
-      if (!itens.length) {
-        el.innerHTML = '<div class="empty">Sem dados para exibir</div>';
+    function renderAll() {
+      const rows = getFilteredData();
+      const total = rows.length;
+      const abertos = rows.filter(r => String(r.status).toUpperCase() === "ABERTO").length;
+      const andamento = rows.filter(r => String(r.status).toUpperCase() === "EM_ANDAMENTO").length;
+      const concluidos = rows.filter(r => ["CONCLUIDO", "FECHADO", "RESOLVIDO"].includes(String(r.status).toUpperCase())).length;
+      const taxa = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAbertos").textContent = abertos;
+      document.getElementById("kpiAndamento").textContent = andamento;
+      document.getElementById("kpiConcluidos").textContent = concluidos;
+      document.getElementById("kpiTaxa").textContent = `${taxa}%`;
+
+      const statusCounts = {};
+      rows.forEach(r => {
+        const s = String(r.status || "SEM_STATUS").toUpperCase();
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      createChart("chartStatus", "doughnut", Object.keys(statusCounts), Object.values(statusCounts), "Chamados");
+
+      const techCounts = {};
+      rows.forEach(r => {
+        techCounts[r.tecnicoNome] = (techCounts[r.tecnicoNome] || 0) + 1;
+      });
+      createChart("chartTech", "bar", Object.keys(techCounts), Object.values(techCounts), "Chamados");
+
+      const specCounts = {};
+      state.tecnicos.forEach(t => {
+        const sp = t.especialidade || "Geral";
+        specCounts[sp] = (specCounts[sp] || 0) + 1;
+      });
+      createChart("chartSpec", "bar", Object.keys(specCounts), Object.values(specCounts), "Técnicos");
+
+      const atribuidos = rows.filter(r => Boolean(r.tecnicoId)).length;
+      const naoAtribuidos = total - atribuidos;
+      createChart("chartAttr", "pie", ["Atribuídos", "Não atribuídos"], [atribuidos, naoAtribuidos], "Chamados");
+
+      const tbody = document.getElementById("ticketsBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6">Nenhum chamado encontrado com os filtros atuais.</td></tr>`;
         return;
       }
-      const maior = Math.max(...itens.map(i => i.qtd), 1);
-      el.innerHTML = itens.map(item => {
-        const altura = item.qtd <= 0 ? 0 : Math.max(10, Math.round((item.qtd / maior) * 100));
+
+      tbody.innerHTML = rows.map(r => {
+        const stClean = String(r.status || "").toUpperCase();
         return `
-          <div class="vcol">
-            <div class="vval" style="color:${item.cor}">${item.qtd} · ${pct(item.qtd, total)}</div>
-            <div class="vrail"><div class="vfill" style="height:${altura}%;background:${item.cor}"></div></div>
-            <div class="vname">${item.nome}</div>
-          </div>
+          <tr>
+            <td>#${r.id ?? "-"}</td>
+            <td><strong>${r.titulo ?? "Sem título"}</strong><br><small style="color:var(--muted)">${r.descricao ?? ""}</small></td>
+            <td><span class="status-pill st-${stClean}">${stClean || "-"}</span></td>
+            <td>${r.tecnicoNome}</td>
+            <td>${r.especialidade}</td>
+            <td><button class="copy-btn" type="button" onclick="copyTicket('${r.id ?? ""}')">Copiar ID</button></td>
+          </tr>
         `;
       }).join("");
     }
 
-    function extrairDataChamado(c) {
-      if (!c || typeof c !== "object") return null;
-      const campos = [
-        "dataAbertura", "data_abertura", "criadoEm", "criado_em",
-        "createdAt", "created_at", "data", "date", "timestamp"
+    function copyTicket(id) {
+      if (!id) return;
+      navigator.clipboard?.writeText(String(id));
+    }
+
+    function exportCsv() {
+      const rows = getFilteredData();
+      const header = ["id", "titulo", "descricao", "status", "tecnico", "especialidade"];
+      const lines = [
+        header.join(";"),
+        ...rows.map(r => [
+          r.id ?? "",
+          `"${String(r.titulo ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.descricao ?? "").replaceAll('"', '""')}"`,
+          r.status ?? "",
+          `"${String(r.tecnicoNome ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.especialidade ?? "").replaceAll('"', '""')}"`
+        ].join(";"))
       ];
-      for (const k of campos) {
-        if (c[k]) {
-          const d = new Date(c[k]);
-          if (!Number.isNaN(d.getTime())) return d;
-        }
-      }
-      return null;
-    }
-
-    function ehDaSemanaPassada(c) {
-      const d = extrairDataChamado(c);
-      if (!d) return false;
-      const agora = new Date();
-      const hojeMeiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-      const diaSemana = hojeMeiaNoite.getDay(); // 0=Dom, 1=Seg...
-      const diffSegundaAtual = diaSemana === 0 ? 6 : diaSemana - 1;
-      const inicioSemanaAtual = new Date(hojeMeiaNoite);
-      inicioSemanaAtual.setDate(hojeMeiaNoite.getDate() - diffSegundaAtual);
-
-      const inicioSemanaPassada = new Date(inicioSemanaAtual);
-      inicioSemanaPassada.setDate(inicioSemanaAtual.getDate() - 7);
-
-      return d >= inicioSemanaPassada && d < inicioSemanaAtual;
-    }
-
-    function renderizar() {
-      const filtro = document.getElementById("filtro-status").value;
-      const lista = filtro === "TODOS"
-        ? dadosChamados
-        : filtro === "SEMANA_PASSADA"
-          ? dadosChamados.filter(c => ehDaSemanaPassada(c))
-          : dadosChamados.filter(c => normalizarStatus(c.status ?? c.situacao) === filtro);
-
-      const mapaTec = {};
-      dadosTecnicos.forEach(t => {
-        if (t && t.id != null) mapaTec[Number(t.id)] = t;
-      });
-
-      let aberto = 0, andamento = 0, concluido = 0;
-      let comTec = 0, semTec = 0;
-      const porTec = {};
-      const porEsp = {};
-
-      dadosChamados.forEach(c => {
-        const s = normalizarStatus(c.status ?? c.situacao);
-        if (s === "ABERTO") aberto++;
-        else if (s === "EM_ANDAMENTO") andamento++;
-        else if (s === "CONCLUIDO") concluido++;
-
-        const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? null;
-        const tid = rawTid !== null && rawTid !== "" ? Number(rawTid) : null;
-        const temTec = tid !== null && !Number.isNaN(tid);
-        if (temTec) comTec++; else semTec++;
-
-        const tec = temTec ? mapaTec[tid] : null;
-        const esp = (tec && (tec.especialidade ?? tec.area)) ? (tec.especialidade ?? tec.area) : "Sem Especialidade";
-        porEsp[esp] = (porEsp[esp] || 0) + 1;
-
-        const chave = temTec ? String(tid) : "sem";
-        porTec[chave] = (porTec[chave] || 0) + 1;
-      });
-
-      const total = dadosChamados.length;
-      document.getElementById("k-aberto").textContent = aberto;
-      document.getElementById("k-andamento").textContent = andamento;
-      document.getElementById("k-concluido").textContent = concluido;
-      document.getElementById("k-total").textContent = total;
-      document.getElementById("p-aberto").textContent = pct(aberto, total) + " do total";
-      document.getElementById("p-andamento").textContent = pct(andamento, total) + " do total";
-      document.getElementById("p-concluido").textContent = pct(concluido, total) + " do total";
-      document.getElementById("k-tecs").textContent = dadosTecnicos.length + " técnico(s) cadastrados";
-
-      desenharColunas("g-status", [
-        { nome: "Aguardando", qtd: aberto, cor: "var(--red)" },
-        { nome: "Em Atend.", qtd: andamento, cor: "var(--yellow)" },
-        { nome: "Finalizado", qtd: concluido, cor: "var(--green)" }
-      ], total);
-
-      desenharColunas("g-tecnicos", dadosTecnicos.map(t => ({
-        nome: `${t.nome ?? t.name ?? "Técnico"} #${t.id}`,
-        qtd: porTec[String(t.id)] || 0,
-        cor: "var(--blue)"
-      })), total);
-
-      desenharColunas("g-especialidades", Object.entries(porEsp).map(([nome, qtd]) => ({
-        nome, qtd, cor: "var(--purple)"
-      })), total);
-
-      desenharColunas("g-atribuicao", [
-        { nome: "Com Técnico", qtd: comTec, cor: "var(--cyan)" },
-        { nome: "Sem Técnico", qtd: semTec, cor: "var(--indigo)" }
-      ], total);
-
-      document.getElementById("qtd-tec-label").textContent = dadosTecnicos.length + " itens";
-      document.getElementById("t-tecnicos").innerHTML = dadosTecnicos.length
-        ? dadosTecnicos.map(t => {
-            const qtd = porTec[String(t.id)] || 0;
-            const nome = t.nome ?? t.name ?? "Técnico";
-            const esp = t.especialidade ?? t.area ?? "-";
-            return `
-              <tr>
-                <td>#${t.id}</td>
-                <td><strong>${nome}</strong></td>
-                <td style="color:var(--purple);font-weight:600">${esp}</td>
-                <td style="color:var(--blue);font-weight:700">${qtd} (${pct(qtd, total)})</td>
-              </tr>
-            `;
-          }).join("")
-        : '<tr><td colspan="4" class="empty">Nenhum técnico cadastrado</td></tr>';
-
-      document.getElementById("qtd-ch-label").textContent = lista.length + " exibidos";
-      document.getElementById("t-chamados").innerHTML = lista.length
-        ? lista.map(c => {
-            const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? null;
-            const tid = rawTid !== null && rawTid !== "" ? Number(rawTid) : null;
-            const nomeTec = tid !== null && !Number.isNaN(tid) && mapaTec[tid]
-              ? (mapaTec[tid].nome ?? mapaTec[tid].name)
-              : (tid !== null && !Number.isNaN(tid) ? `Técnico #${tid}` : "Sem Técnico");
-            const titulo = c.titulo ?? c.title ?? "";
-            const desc = c.descricao ?? c.description ?? "";
-            return `
-              <tr>
-                <td>#${c.id}</td>
-                <td>${pillStatus(c.status ?? c.situacao)}</td>
-                <td><strong>${titulo}</strong></td>
-                <td style="color:var(--blue);font-weight:600">${nomeTec}</td>
-                <td style="color:var(--muted)">${desc}</td>
-              </tr>
-            `;
-          }).join("")
-        : '<tr><td colspan="5" class="empty">Nenhum chamado encontrado para o filtro</td></tr>';
-    }
-
-    function exportarCsvBrowser() {
-      const linhas = [["ID", "TITULO", "DESCRICAO", "STATUS", "TECNICO_ID"]];
-      dadosChamados.forEach(c => {
-        const rawTid = c.tecnicoId ?? c.tecnico_id ?? c.idTecnico ?? "N/A";
-        linhas.push([
-          c.id ?? "",
-          '"' + String(c.titulo ?? c.title ?? "").replace(/"/g, '""') + '"',
-          '"' + String(c.descricao ?? c.description ?? "").replace(/"/g, '""') + '"',
-          c.status ?? c.situacao ?? "",
-          rawTid
-        ]);
-      });
-      const blob = new Blob([linhas.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "dataset_analitico.csv";
+      a.download = `chamados_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    async function carregarDados() {
+    async function syncData() {
+      const badge = document.getElementById("healthBadge");
+      const healthText = document.getElementById("healthText");
+      const alertBanner = document.getElementById("alertBanner");
+
       try {
-        const [rCh, rTec] = await Promise.all([
-          fetch(`${API_BASE}/chamados`),
-          fetch(`${API_BASE}/tecnicos`)
+        const [resChamados, resTecnicos] = await Promise.all([
+          fetch("/api/v1/chamados", { cache: "no-store" }),
+          fetch("/api/v1/tecnicos", { cache: "no-store" })
         ]);
-        if (!rCh.ok) throw new Error(`Chamados HTTP ${rCh.status}`);
-        const rawCh = await rCh.json();
-        dadosChamados = extrairLista(rawCh, ["chamados", "data", "items"]);
+        if (!resChamados.ok || !resTecnicos.ok) throw new Error("Resposta HTTP inválida");
 
-        if (rTec.ok) {
-          const rawTec = await rTec.json();
-          dadosTecnicos = extrairLista(rawTec, ["tecnicos", "data", "items"]);
-        } else {
-          dadosTecnicos = [];
-        }
+        state.chamados = await resChamados.json();
+        state.tecnicos = await resTecnicos.json();
 
-        renderizar();
-        document.getElementById("status-bar").textContent =
-          "HTTP 200 · " + API_BASE + " · " + dadosChamados.length + " chamado(s) · Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+        badge.className = "badge";
+        healthText.textContent = "API Online (1025)";
+        alertBanner.className = "alert-banner";
+        document.getElementById("lastSync").textContent =
+          `Última atualização: ${new Date().toLocaleTimeString("pt-BR")}`;
+
+        updateFilterOptions();
+        renderAll();
       } catch (err) {
-        document.getElementById("status-bar").textContent =
-          "Falha ao ler API em " + API_BASE + ": " + err.message;
+        badge.className = "badge offline";
+        healthText.textContent = "API Instável / Offline";
+        alertBanner.className = "alert-banner show";
+        alertBanner.textContent =
+          "Aviso: não foi possível atualizar agora. Exibindo os últimos dados carregados enquanto o proxy tenta reconectar.";
+        renderAll();
       }
     }
 
-    carregarDados();
-    setInterval(carregarDados, 4000);
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.getAttribute("data-sort");
+        if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+        else { state.sortKey = key; state.sortAsc = true; }
+        renderAll();
+      });
+    });
+
+    ["searchInput", "statusFilter", "techFilter", "specFilter", "periodFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", syncData);
+    document.getElementById("btnExport").addEventListener("click", exportCsv);
+    document.getElementById("btnTvMode").addEventListener("click", () => {
+      document.body.classList.toggle("tv-mode");
+    });
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    syncData();
+    setInterval(syncData, 4000);
   </script>
 </body>
 </html>
