@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "nome": "Carlos Silva",
+    "especialidade": "Redes"
+  },
+  {
+    "id": 2,
+    "nome": "Ana Souza",
+    "especialidade": "Sistemas"
+  }
+]

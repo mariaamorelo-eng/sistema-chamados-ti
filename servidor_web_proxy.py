@@ -64,6 +64,73 @@ class DashboardProxyHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(502, {"erro": "API indisponível no momento", "detalhe": str(exc)})
 
     def do_GET(self):
+        
+        if self.path.startswith("/__delete"):
+            import json
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+            try:
+                payload = json.loads(raw)
+            except Exception:
+                payload = {}
+
+            base_dir = Path(__file__).resolve().parent / "dados_persistentes"
+            base_dir.mkdir(parents=True, exist_ok=True)
+            chamados_file = base_dir / "chamados.json"
+            excluidos_file = base_dir / "excluidos.json"
+
+            excluidos = []
+            if excluidos_file.exists():
+                try:
+                    excluidos = json.loads(excluidos_file.read_text(encoding="utf-8"))
+                except Exception:
+                    excluidos = []
+
+            target_id = payload.get("id")
+            target_titulo = str(payload.get("titulo", "")).strip().lower()
+            target_desc = str(payload.get("descricao", "")).strip().lower()
+
+            if target_id is not None and target_id not in excluidos:
+                excluidos.append(target_id)
+                excluidos_file.write_text(json.dumps(excluidos, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            removidos = 0
+            if chamados_file.exists():
+                try:
+                    lista = json.loads(chamados_file.read_text(encoding="utf-8"))
+                except Exception:
+                    lista = []
+                nova_lista = []
+                for item in lista:
+                    if not isinstance(item, dict):
+                        continue
+                    mesmo_id = (target_id is not None and str(item.get("id")) == str(target_id))
+                    mesmo_par = (
+                        target_titulo != ""
+                        and str(item.get("titulo", "")).strip().lower() == target_titulo
+                        and str(item.get("descricao", "")).strip().lower() == target_desc
+                    )
+                    if mesmo_id or mesmo_par:
+                        removidos += 1
+                        continue
+                    nova_lista.append(item)
+                chamados_file.write_text(json.dumps(nova_lista, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            self._send_json(200, {"deleted": True, "removed_from_disk": removidos, "id": target_id})
+            return
+
+        if self.path.startswith("/__save"):
+            import subprocess
+            res = subprocess.run(
+                ["python3", str(Path(__file__).resolve().parent / "persistir_dados.py"), "save"],
+                capture_output=True, text=True, timeout=10
+            )
+            ok = (res.returncode == 0)
+            self._send_json(200 if ok else 500, {
+                "saved": ok,
+                "output": (res.stdout or res.stderr).strip()
+            })
+            return
         if self.path.startswith("/__health"):
             ok = self._check_api_health()
             self._send_json(200 if ok else 503, {"api_online": ok, "api_porta": 1025, "proxy_porta": PORT})

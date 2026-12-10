@@ -9,3 +9,8 @@ if ! curl -sf http://localhost:1025/api/v1/chamados >/dev/null 2>&1; then
 fi
 
 python3 ./painel_chamados.py
+
+LOG_WEB="/tmp/web_dashboard_${USER}.log"
+if ! pgrep -f "python3.*dashboard_web.py" >/dev/null 2>&1; then
+  nohup python3 "$PWD/dashboard_web.py" >> "$LOG_WEB" 2>&1 &
+fi

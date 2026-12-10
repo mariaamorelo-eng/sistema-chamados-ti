@@ -1,0 +1,226 @@
+[
+  {
+    "id": 1,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "ABERTO",
+    "tecnicoId": 1
+  },
+  {
+    "id": 2,
+    "titulo": "Impressora travada",
+    "descricao": "Impressora da recepcao nao imprime",
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 2
+  },
+  {
+    "id": 3,
+    "titulo": "Sem acesso a internet",
+    "descricao": "PC do setor financeiro sem rede",
+    "status": "ABERTO",
+    "tecnicoId": 1
+  },
+  {
+    "id": 4,
+    "titulo": "Impressora travada",
+    "descricao": "Impressora da recepcao nao imprime",
+    "status": "ABERTO",
+    "tecnicoId": 2
+  },
+  {
+    "id": 5,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 6,
+    "titulo": "VPN desconectando",
+    "descricao": "Queda de VPN durante acesso remoto",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 7,
+    "titulo": "Bloqueio de conta AD",
+    "descricao": "Usuário bloqueado após tentativas de senha",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 8,
+    "titulo": "Lentidão no ERP",
+    "descricao": "Sistema de faturamento demorando para abrir",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 9,
+    "titulo": "Instalação de Office",
+    "descricao": "Licença do pacote Office em estação nova",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 10,
+    "titulo": "E-mail não envia anexos",
+    "descricao": "Erro ao anexar PDF acima de 10 MB no webmail",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 11,
+    "titulo": "Câmera IP offline",
+    "descricao": "Câmera do estacionamento sem sinal de vídeo",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 12,
+    "titulo": "Teclado com teclas falhando",
+    "descricao": "Notebook do suporte com teclas travando",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 13,
+    "titulo": "Permissão em pasta de rede",
+    "descricao": "Acesso negado à pasta compartilhada de projetos",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 14,
+    "titulo": "Atualização de certificado digital",
+    "descricao": "Certificado A1 expirando na emissão de notas",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 15,
+    "titulo": "Wi-Fi instável no 2º andar",
+    "descricao": "Queda de sinal no corredor de atendimento",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 16,
+    "titulo": "Mouse sem fio sem resposta",
+    "descricao": "Troca de receptor/pilha em estação de trabalho",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 17,
+    "titulo": "Backup de estação pendente",
+    "descricao": "Rotina de backup local não concluiu ontem",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 18,
+    "titulo": "Configuração de assinatura de e-mail",
+    "descricao": "Padronizar assinatura institucional no e-mail",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 19,
+    "titulo": "Scanner de rede não digitaliza",
+    "descricao": "Equipamento multifuncional não envia para pasta",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 20,
+    "titulo": "Erro 502 no portal interno",
+    "descricao": "Intranet retorna indisponibilidade intermitente",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 21,
+    "titulo": "Solicitação de segundo monitor",
+    "descricao": "Adição de monitor auxiliar para análise de dados",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 22,
+    "titulo": "Bloqueio de porta USB",
+    "descricao": "Liberar porta USB para pendrive criptografado",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 23,
+    "titulo": "Telefone VoIP sem linha",
+    "descricao": "Ramal da sala de reuniões sem tom de discagem",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 24,
+    "titulo": "Instalação de leitor de código de barras",
+    "descricao": "Configurar leitor na expedição",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 25,
+    "titulo": "Reinstalação de driver de áudio",
+    "descricao": "Sem som em notebook de videoconferência",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 26,
+    "titulo": "Ajuste de fuso horário em servidor",
+    "descricao": "Horário divergente em logs de aplicação",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 27,
+    "titulo": "Acesso ao sistema de ponto",
+    "descricao": "Usuário não consegue bater ponto pelo navegador",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 28,
+    "titulo": "Limpeza de cache do navegador",
+    "descricao": "Sistema web apresentando layout antigo",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 29,
+    "titulo": "Cabo de rede danificado",
+    "descricao": "Conector RJ45 com mau contato na baia 14",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 30,
+    "titulo": "Criação de grupo de distribuição",
+    "descricao": "Novo grupo de e-mail para equipe de projetos",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 31,
+    "titulo": "Latência alta no link principal",
+    "descricao": "Perda de pacotes no enlace principal da unidade",
+    "status": "ABERTO",
+    "tecnicoId": null
+  },
+  {
+    "id": 32,
+    "titulo": "Substituição de fonte de desktop",
+    "descricao": "Microcomputador não liga na contabilidade",
+    "status": "ABERTO",
+    "tecnicoId": null
+  }
+]

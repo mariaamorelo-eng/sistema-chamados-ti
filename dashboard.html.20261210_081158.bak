@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Gerencial de Chamados de T.I.</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223e;
+      --text: #e6ecff;
+      --muted: #93a2c8;
+      --border: rgba(147, 162, 200, 0.16);
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    body.light {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    body.tv-mode .container {
+      max-width: 1680px;
+      padding: 28px;
+    }
+
+    body.tv-mode .kpi-value {
+      font-size: 2.2rem;
+    }
+
+    body.tv-mode table {
+      font-size: 1.02rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    .badge.offline .dot {
+      background: var(--danger);
+    }
+
+    .badge.warn .dot {
+      background: var(--warn);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .alert-banner.error {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .alert-banner.success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .st-ABERTO { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .st-EM_ANDAMENTO { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .st-CONCLUIDO, .st-FECHADO, .st-RESOLVIDO { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+    .copy-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    footer {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .actions, .filters, .copy-btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi, header, footer { box-shadow: none; border-color: #ddd; }
+    }
+  
+/* === BADGE EM_ANDAMENTO / EM ANDAMENTO === */
+.status-badge.em_andamento,
+.status-badge.em-andamento,
+.badge-em_andamento,
+.badge-em-andamento,
+[data-status="EM_ANDAMENTO"],
+[data-status="EM ANDAMENTO"] {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+}
+
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Dashboard Gerencial de Chamados de T.I.</h1>
+        <div class="meta-row">
+          <span id="healthBadge" class="badge warn"><span class="dot"></span><span id="healthText">Verificando API...</span></span>
+          <span id="lastSync">Última atualização: --:--:--</span>
+          <span>Atualização: manual / sob ação</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnRefresh" class="primary" type="button">Atualizar agora</button>
+        <button id="btnExport" type="button">Exportar CSV</button>
+        <button id="btnTvMode" type="button">Modo TV</button>
+        <button id="btnTheme" type="button">Tema</button>
+        <button id="btnPrint" type="button">Imprimir</button>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner" role="alert"></div>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Total Filtrado</div><div id="kpiTotal" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Abertos</div><div id="kpiAbertos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Em Andamento</div><div id="kpiAndamento" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Concluídos</div><div id="kpiConcluidos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Taxa de Conclusão</div><div id="kpiTaxa" class="kpi-value">0%</div></div>
+    </section>
+
+    <section class="filters">
+      <input id="searchInput" type="search" placeholder="Buscar por ID, título ou descrição..." />
+      <select id="statusFilter">
+        <option value="ALL">Todos os status</option>
+        <option value="ABERTO">ABERTO</option>
+        <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+        <option value="CONCLUIDO">CONCLUIDO</option>
+        <option value="FECHADO">FECHADO</option>
+      </select>
+      <select id="techFilter">
+        <option value="ALL">Todos os técnicos</option>
+      </select>
+      <select id="specFilter">
+        <option value="ALL">Todas as especialidades</option>
+      </select>
+      <select id="periodFilter">
+        <option value="ALL">Todo o período</option>
+        <option value="LAST_WEEK">Últimos 7 dias (semana passada)</option>
+      </select>
+    </section>
+
+    <section class="charts">
+      <div class="card"><h2>Chamados por Status</h2><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div>
+      <div class="card"><h2>Carga por Técnico</h2><div class="chart-wrap"><canvas id="chartTech"></canvas></div></div>
+      <div class="card"><h2>Especialidade dos Técnicos</h2><div class="chart-wrap"><canvas id="chartSpec"></canvas></div></div>
+      <div class="card"><h2>Atribuição de Chamados</h2><div class="chart-wrap"><canvas id="chartAttr"></canvas></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Chamados Detalhados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id">ID</th>
+              <th data-sort="titulo">Título</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="tecnico">Técnico</th>
+              <th data-sort="especialidade">Especialidade</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>Autores:</strong> Felipe Pereira Limeira de Souza &amp; Maria Eduarda Morelo Dias</div>
+      <div><strong>Arquitetura:</strong> Navegador → Proxy (:8080) → API Chamados (:1025)</div>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      chamados: [],
+      tecnicos: [],
+      sortKey: "id",
+      sortAsc: true
+    };
+
+    const charts = {};
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function normalizeName(v) {
+      return String(v ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function setBanner(message, type = "warn") {
+      const banner = document.getElementById("alertBanner");
+      if (!message) {
+        banner.className = "alert-banner";
+        banner.textContent = "";
+        return;
+      }
+      banner.className = `alert-banner show ${type}`;
+      banner.textContent = message;
+    }
+
+    function extractArrayPayload(payload, keys) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === "object") {
+        for (const k of keys) {
+          if (Array.isArray(payload[k])) return payload[k];
+        }
+      }
+      return null;
+    }
+
+    async function fetchJsonStrict(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        const rawText = await res.text();
+        let parsed = null;
+        if (rawText) {
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (_) {
+            parsed = null;
+          }
+        }
+        if (!res.ok) {
+          const serverDetail =
+            (parsed && (parsed.erro || parsed.error || parsed.message)) ||
+            (rawText ? rawText.slice(0, 180) : `HTTP ${res.status}`);
+          const err = new Error(`HTTP ${res.status}: ${serverDetail}`);
+          err.status = res.status;
+          err.body = parsed ?? rawText;
+          throw err;
+        }
+        return parsed;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("Tempo limite excedido ao falar com a API (:1025).");
+        }
+        if (err instanceof TypeError) {
+          throw new Error("Falha de rede ao conectar à API (:1025). Verifique se o serviço está ativo.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function createChart(canvasId, type, labels, data, label) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      if (charts[canvasId]) charts[canvasId].destroy();
+      charts[canvasId] = new Chart(ctx, {
+        type,
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            backgroundColor: ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: type === "doughnut" || type === "pie" } }
+        }
+      });
+    }
+
+    function parseDateSafe(item) {
+      const raw = item.criadoEm || item.createdAt || item.dataCriacao || item.data;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function resolveTechnicianInfo(ticket) {
+      const techMapById = new Map(
+        state.tecnicos
+          .filter(t => t && t.id !== undefined && t.id !== null)
+          .map(t => [String(t.id), t])
+      );
+      const techMapByName = new Map(
+        state.tecnicos
+          .filter(t => t && t.nome)
+          .map(t => [normalizeName(t.nome), t])
+      );
+
+      if (ticket.tecnicoId !== undefined && ticket.tecnicoId !== null && String(ticket.tecnicoId).trim() !== "") {
+        const byId = techMapById.get(String(ticket.tecnicoId));
+        if (byId) {
+          return {
+            nome: byId.nome || `Técnico #${ticket.tecnicoId}`,
+            especialidade: byId.especialidade || "Geral",
+            atribuido: true
+          };
+        }
+        return {
+          nome: `Técnico #${ticket.tecnicoId}`,
+          especialidade: "N/A",
+          atribuido: true
+        };
+      }
+
+      if (ticket.tecnico && String(ticket.tecnico).trim() !== "") {
+        const rawNome = String(ticket.tecnico).trim();
+        const byName = techMapByName.get(normalizeName(rawNome));
+        if (byName) {
+          return {
+            nome: byName.nome,
+            especialidade: byName.especialidade || "Geral",
+            atribuido: true
+          };
+        }
+        return {
+          nome: `${rawNome} (não cadastrado)`,
+          especialidade: "N/A",
+          atribuido: true
+        };
+      }
+
+      return {
+        nome: "Não atribuído",
+        especialidade: "N/A",
+        atribuido: false
+      };
+    }
+
+    function getFilteredData() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const tech = document.getElementById("techFilter").value;
+      const spec = document.getElementById("specFilter").value;
+      const period = document.getElementById("periodFilter").value;
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+      return state.chamados
+        .map(c => {
+          const info = resolveTechnicianInfo(c);
+          return {
+            ...c,
+            tecnicoNome: info.nome,
+            especialidade: info.especialidade,
+            _atribuido: info.atribuido,
+            _date: parseDateSafe(c)
+          };
+        })
+        .filter(item => {
+          if (st !== "ALL" && String(item.status || "").toUpperCase() !== st) return false;
+          if (tech !== "ALL") {
+            const matchesId = String(item.tecnicoId || "") === tech;
+            const matchesNome = normalizeName(item.tecnico || item.tecnicoNome) === normalizeName(tech);
+            if (!matchesId && !matchesNome) return false;
+          }
+          if (spec !== "ALL" && String(item.especialidade || "") !== spec) return false;
+          if (period === "LAST_WEEK" && item._date && item._date.getTime() < sevenDaysAgo) return false;
+          if (q) {
+            const hay = `${item.id ?? ""} ${item.titulo ?? ""} ${item.descricao ?? ""} ${item.tecnicoNome}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const k = state.sortKey;
+          const va = k === "tecnico" ? a.tecnicoNome : k === "especialidade" ? a.especialidade : (a[k] ?? "");
+          const vb = k === "tecnico" ? b.tecnicoNome : k === "especialidade" ? b.especialidade : (b[k] ?? "");
+          if (typeof va === "number" && typeof vb === "number") {
+            return state.sortAsc ? va - vb : vb - va;
+          }
+          return state.sortAsc
+            ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
+            : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
+        });
+    }
+
+    function updateFilterOptions() {
+      const techSel = document.getElementById("techFilter");
+      const specSel = document.getElementById("specFilter");
+      const prevTech = techSel.value;
+      const prevSpec = specSel.value;
+
+      techSel.innerHTML = `<option value="ALL">Todos os técnicos</option>` +
+        state.tecnicos.map((t, idx) => {
+          const val = t && t.id !== undefined && t.id !== null ? String(t.id) : (t?.nome || String(idx));
+          const label = t?.nome || `Técnico #${val}`;
+          return `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`;
+        }).join("");
+
+      const specs = [...new Set(state.tecnicos.map(t => t?.especialidade).filter(Boolean))];
+      specSel.innerHTML = `<option value="ALL">Todas as especialidades</option>` +
+        specs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      if ([...techSel.options].some(o => o.value === prevTech)) techSel.value = prevTech;
+      if ([...specSel.options].some(o => o.value === prevSpec)) specSel.value = prevSpec;
+    }
+
+    function renderAll() {
+      const rows = getFilteredData();
+      const total = rows.length;
+      const abertos = rows.filter(r => String(r.status).toUpperCase() === "ABERTO").length;
+      const andamento = rows.filter(r => String(r.status).toUpperCase() === "EM_ANDAMENTO").length;
+      const concluidos = rows.filter(r => ["CONCLUIDO", "FECHADO", "RESOLVIDO"].includes(String(r.status).toUpperCase())).length;
+      const taxa = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAbertos").textContent = abertos;
+      document.getElementById("kpiAndamento").textContent = andamento;
+      document.getElementById("kpiConcluidos").textContent = concluidos;
+      document.getElementById("kpiTaxa").textContent = `${taxa}%`;
+
+      const statusCounts = {};
+      rows.forEach(r => {
+        const s = String(r.status || "SEM_STATUS").toUpperCase();
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      createChart("chartStatus", "doughnut", Object.keys(statusCounts), Object.values(statusCounts), "Chamados");
+
+      const techCounts = {};
+      rows.forEach(r => {
+        techCounts[r.tecnicoNome] = (techCounts[r.tecnicoNome] || 0) + 1;
+      });
+      createChart("chartTech", "bar", Object.keys(techCounts), Object.values(techCounts), "Chamados");
+
+      const specCounts = {};
+      state.tecnicos.forEach(t => {
+        const sp = t?.especialidade || "Geral";
+        specCounts[sp] = (specCounts[sp] || 0) + 1;
+      });
+      createChart("chartSpec", "bar", Object.keys(specCounts), Object.values(specCounts), "Técnicos");
+
+      const atribuidos = rows.filter(r => Boolean(r._atribuido)).length;
+      const naoAtribuidos = total - atribuidos;
+      createChart("chartAttr", "pie", ["Atribuídos", "Não atribuídos"], [atribuidos, naoAtribuidos], "Chamados");
+
+      const tbody = document.getElementById("ticketsBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6">Nenhum chamado encontrado com os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const stClean = String(r.status || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
+        const safeId = escapeHtml(r.id ?? "");
+        return `
+          <tr>
+            <td>#${safeId || "-"}</td>
+            <td><strong>${escapeHtml(r.titulo ?? "Sem título")}</strong><br><small style="color:var(--muted)">${escapeHtml(r.descricao ?? "")}</small></td>
+            <td><span class="status-pill st-${escapeHtml(stClean)}">${escapeHtml(stClean || "-")}</span></td>
+            <td>${escapeHtml(r.tecnicoNome)}</td>
+            <td>${escapeHtml(r.especialidade)}</td>
+            <td><button class="copy-btn" type="button" onclick="copyTicket('${safeId}')">Copiar ID</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function copyTicket(id) {
+      if (!id) return;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setBanner("Clipboard indisponível neste navegador/contexto.", "warn");
+        return;
+      }
+      navigator.clipboard.writeText(String(id))
+        .then(() => setBanner(`ID #${id} copiado para a área de transferência.`, "success"))
+        .catch(() => setBanner("Não foi possível copiar o ID.", "warn"));
+    }
+
+    function exportCsv() {
+      const rows = getFilteredData();
+      if (!rows.length) {
+        setBanner("Não há chamados filtrados para exportar em CSV.", "warn");
+        return;
+      }
+      const header = ["id", "titulo", "descricao", "status", "tecnico", "especialidade"];
+      const lines = [
+        header.join(";"),
+        ...rows.map(r => [
+          r.id ?? "",
+          `"${String(r.titulo ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.descricao ?? "").replaceAll('"', '""')}"`,
+          r.status ?? "",
+          `"${String(r.tecnicoNome ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.especialidade ?? "").replaceAll('"', '""')}"`
+        ].join(";"))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `chamados_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBanner(`CSV exportado com ${rows.length} registro(s).`, "success");
+    }
+
+    async function syncData() {
+      const badge = document.getElementById("healthBadge");
+      const healthText = document.getElementById("healthText");
+      const btnRefresh = document.getElementById("btnRefresh");
+      if (btnRefresh) btnRefresh.disabled = true;
+
+      try {
+        const [rawChamados, rawTecnicos] = await Promise.all([
+          fetchJsonStrict("/api/v1/chamados", { cache: "no-store" }),
+          fetchJsonStrict("/api/v1/tecnicos", { cache: "no-store" })
+        ]);
+
+        const listaChamados = extractArrayPayload(rawChamados, ["chamados", "data", "items"]);
+        const listaTecnicos = extractArrayPayload(rawTecnicos, ["tecnicos", "data", "items"]);
+
+        if (!listaChamados || !listaTecnicos) {
+          throw new Error("A API retornou estrutura JSON inesperada.");
+        }
+
+        state.chamados = listaChamados;
+        state.tecnicos = listaTecnicos;
+
+        badge.className = "badge";
+        healthText.textContent = "API Online (1025)";
+        setBanner("", "warn");
+        document.getElementById("lastSync").textContent =
+          `Última atualização: ${new Date().toLocaleTimeString("pt-BR")}`;
+
+        updateFilterOptions();
+        renderAll();
+      } catch (err) {
+        badge.className = "badge offline";
+        healthText.textContent = "API Instável / Offline";
+        setBanner(
+          `Aviso: ${err.message} Exibindo os últimos dados carregados em memória.`,
+          "error"
+        );
+        renderAll();
+      } finally {
+        if (btnRefresh) btnRefresh.disabled = false;
+      }
+    }
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.getAttribute("data-sort");
+        if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+        else { state.sortKey = key; state.sortAsc = true; }
+        renderAll();
+      });
+    });
+
+    ["searchInput", "statusFilter", "techFilter", "specFilter", "periodFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", syncData);
+    document.getElementById("btnExport").addEventListener("click", exportCsv);
+    document.getElementById("btnTvMode").addEventListener("click", () => {
+      document.body.classList.toggle("tv-mode");
+    });
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    window.addEventListener("error", (ev) => {
+      if (ev && ev.message) {
+        setBanner(`Erro inesperado na interface: ${ev.message}`, "error");
+      }
+    });
+
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = ev && ev.reason && (ev.reason.message || String(ev.reason));
+      if (reason) {
+        setBanner(`Falha assíncrona não tratada: ${reason}`, "error");
+      }
+    });
+
+    syncData();
+  </script>
+
+  <div id="chart-type-toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.55);">
+    <span style="font-size:13px;opacity:0.85;">Gráfico alvo:</span>
+    <select id="alvoGraficoSelect" style="padding:6px 10px;border-radius:8px;">
+      <option value="all">Todos os gráficos</option>
+      <option value="status">Chamados por Status</option>
+      <option value="tecnico">Carga por Técnico</option>
+      <option value="especialidade">Especialidade dos Técnicos</option>
+      <option value="atribuicao">Atribuição de Chamados</option>
+    </select>
+    <span style="font-size:13px;opacity:0.85;margin-left:6px;">Tipo:</span>
+    <button type="button" class="btn-tipo-grafico" data-tipo="bar">Barras</button>
+    <button type="button" class="btn-tipo-grafico" data-tipo="doughnut">Rosca</button>
+    <button type="button" class="btn-tipo-grafico" data-tipo="pie">Pizza</button>
+  </div>
+
+  <script>
+  (function () {
+    function aplicarTipoGrafico(tipo, alvo) {
+      document.querySelectorAll(".btn-tipo-grafico").forEach(function (b) {
+        b.style.outline = b.dataset.tipo === tipo ? "2px solid #38bdf8" : "none";
+      });
+      if (typeof Chart !== "undefined" && Chart.instances) {
+        var list = Object.values(Chart.instances);
+        list.forEach(function (ch) {
+          var canvasId = (ch.canvas && ch.canvas.id || "").toLowerCase();
+          var match =
+            alvo === "all" ||
+            (alvo === "status" && canvasId.includes("status")) ||
+            (alvo === "tecnico" && (canvasId.includes("tecnico") || canvasId.includes("carga"))) ||
+            (alvo === "especialidade" && canvasId.includes("espec")) ||
+            (alvo === "atribuicao" && canvasId.includes("atrib"));
+          if (!match) return;
+          ch.config.type = tipo;
+          if (ch.config.options) {
+            ch.config.options.cutout = tipo === "doughnut" ? "60%" : "0%";
+          }
+          ch.update();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var alvoSel = document.getElementById("alvoGraficoSelect");
+      document.querySelectorAll(".btn-tipo-grafico").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          aplicarTipoGrafico(btn.dataset.tipo, alvoSel ? alvoSel.value : "all");
+        });
+      });
+      if (alvoSel) {
+        alvoSel.addEventListener("change", function () {
+          var ativo = document.querySelector(".btn-tipo-grafico[style*='outline']");
+          var tipo = ativo ? ativo.dataset.tipo : "bar";
+          aplicarTipoGrafico(tipo, alvoSel.value);
+        });
+      }
+    });
+  })();
+  </script>
+
+<script>
+(function () {
+  async function dispararSave(silencioso = false) {
+    try {
+      const resp = await fetch("/__save", { method: "POST" });
+      const data = await resp.json().catch(() => ({}));
+      if (!silencioso) {
+        alert(resp.ok ? ("Salvo em disco: " + (data.output || "OK")) : ("Falha ao salvar: " + (data.output || resp.status)));
+      }
+    } catch (e) {
+      if (!silencioso) alert("Erro ao chamar /__save: " + e);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const btnSave = document.getElementById("btnSaveNow");
+    if (btnSave) {
+      btnSave.addEventListener("click", () => dispararSave(false));
+    }
+    const btnRefresh = document.getElementById("btnRefresh");
+    if (btnRefresh) {
+      btnRefresh.addEventListener("click", () => setTimeout(() => dispararSave(true), 400));
+    }
+    setInterval(() => dispararSave(true), 30000);
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  const STORAGE_KEY = "chamados_apagados_ids_v1";
+
+  function getApagados() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(String));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addApagado(id) {
+    const set = getApagados();
+    if (id !== undefined && id !== null && String(id) !== "") {
+      set.add(String(id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    }
+  }
+
+  function aplicarOcultacao() {
+    const apagados = getApagados();
+    if (!apagados.size) return;
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      const firstCell = tr.querySelector("td");
+      const idText = (firstCell ? firstCell.textContent : "").replace("#", "").trim();
+      if (idText && apagados.has(idText)) {
+        tr.style.display = "none";
+      }
+    });
+  }
+
+  function injetarBotoesApagar() {
+    const tables = document.querySelectorAll("table");
+    tables.forEach((tbl) => {
+      const theadRow = tbl.querySelector("thead tr");
+      if (theadRow && !theadRow.querySelector("th[data-col-apagar='1']")) {
+        const th = document.createElement("th");
+        th.setAttribute("data-col-apagar", "1");
+        th.textContent = "Ações";
+        theadRow.appendChild(th);
+      }
+
+      tbl.querySelectorAll("tbody tr").forEach((tr) => {
+        if (tr.querySelector("td[data-col-apagar='1']")) return;
+        const cells = tr.querySelectorAll("td");
+        if (!cells.length) return;
+
+        const idVal = cells[0].textContent.replace("#", "").trim();
+        const tituloVal = cells[1] ? cells[1].textContent.trim() : "";
+        const descVal = cells[2] ? cells[2].textContent.trim() : "";
+
+        const td = document.createElement("td");
+        td.setAttribute("data-col-apagar", "1");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.textContent = "Apagar";
+        btn.style.padding = "4px 8px";
+        btn.style.fontSize = "12px";
+
+        btn.addEventListener("click", async () => {
+          if (!confirm(`Apagar chamado #${idVal} (${tituloVal || "sem título"})?`)) return;
+          addApagado(idVal);
+          tr.style.display = "none";
+          try {
+            await fetch("/__delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: idVal, titulo: tituloVal, descricao: descVal })
+            });
+            await fetch("/__save", { method: "POST" });
+          } catch (e) {
+            console.warn("Erro ao sincronizar exclusão:", e);
+          }
+        });
+
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+    });
+
+    aplicarOcultacao();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    injetarBotoesApagar();
+    const obs = new MutationObserver(() => injetarBotoesApagar());
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+</body>
+</html>
