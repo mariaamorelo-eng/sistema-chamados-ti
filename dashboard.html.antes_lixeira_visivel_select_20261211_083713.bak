@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Gerencial de Chamados de T.I.</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223e;
+      --text: #e6ecff;
+      --muted: #93a2c8;
+      --border: rgba(147, 162, 200, 0.16);
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    body.light {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    body.tv-mode .container {
+      max-width: 1680px;
+      padding: 28px;
+    }
+
+    body.tv-mode .kpi-value {
+      font-size: 2.2rem;
+    }
+
+    body.tv-mode table {
+      font-size: 1.02rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    .badge.offline .dot {
+      background: var(--danger);
+    }
+
+    .badge.warn .dot {
+      background: var(--warn);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .alert-banner.error {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .alert-banner.success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .st-ABERTO { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .st-EM_ANDAMENTO { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .st-CONCLUIDO, .st-FECHADO, .st-RESOLVIDO { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+    .copy-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    footer {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .actions, .filters, .copy-btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi, header, footer { box-shadow: none; border-color: #ddd; }
+    }
+  
+/* === BADGE EM_ANDAMENTO / EM ANDAMENTO === */
+.status-badge.em_andamento,
+.status-badge.em-andamento,
+.badge-em_andamento,
+.badge-em-andamento,
+[data-status="EM_ANDAMENTO"],
+[data-status="EM ANDAMENTO"] {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+}
+
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Dashboard Gerencial de Chamados de T.I.</h1>
+        <div class="meta-row">
+          <span id="healthBadge" class="badge warn"><span class="dot"></span><span id="healthText">Verificando API...</span></span>
+          <span id="lastSync">Última atualização: --:--:--</span>
+          <span>Atualização: manual / sob ação</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnRefresh" class="primary" type="button">Atualizar agora</button>
+        <button id="btnExport" type="button">Exportar CSV</button>
+        <button id="btnTvMode" type="button">Modo TV</button>
+        <button id="btnTheme" type="button">Tema</button>
+        <button id="btnPrint" type="button">Imprimir</button>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner" role="alert"></div>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Total Filtrado</div><div id="kpiTotal" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Abertos</div><div id="kpiAbertos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Em Andamento</div><div id="kpiAndamento" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Concluídos</div><div id="kpiConcluidos" class="kpi-value">0</div></div>
+      <div class="kpi"><div class="kpi-label">Taxa de Conclusão</div><div id="kpiTaxa" class="kpi-value">0%</div></div>
+    </section>
+
+    <section class="filters">
+      <input id="searchInput" type="search" placeholder="Buscar por ID, título ou descrição..." />
+      <select id="statusFilter">
+        <option value="ALL">Todos os status</option>
+        <option value="ABERTO">ABERTO</option>
+        <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+        <option value="CONCLUIDO">CONCLUIDO</option>
+        <option value="FECHADO">FECHADO</option>
+      </select>
+      <select id="techFilter">
+        <option value="ALL">Todos os técnicos</option>
+      </select>
+      <select id="specFilter">
+        <option value="ALL">Todas as especialidades</option>
+      </select>
+      <select id="periodFilter">
+        <option value="ALL">Todo o período</option>
+        <option value="LAST_WEEK">Últimos 7 dias (semana passada)</option>
+      </select>
+    </section>
+
+    <section class="charts">
+      <div class="card"><h2>Chamados por Status</h2><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div>
+      <div class="card"><h2>Carga por Técnico</h2><div class="chart-wrap"><canvas id="chartTech"></canvas></div></div>
+      <div class="card"><h2>Especialidade dos Técnicos</h2><div class="chart-wrap"><canvas id="chartSpec"></canvas></div></div>
+      <div class="card"><h2>Atribuição de Chamados</h2><div class="chart-wrap"><canvas id="chartAttr"></canvas></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Chamados Detalhados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id">ID</th>
+              <th data-sort="titulo">Título</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="tecnico">Técnico</th>
+              <th data-sort="especialidade">Especialidade</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>Autores:</strong> Felipe Pereira Limeira de Souza &amp; Maria Eduarda Morelo Dias</div>
+      <div><strong>Arquitetura:</strong> Navegador → Proxy (:8080) → API Chamados (:1025)</div>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      chamados: [],
+      tecnicos: [],
+      sortKey: "id",
+      sortAsc: true
+    };
+
+    const charts = {};
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function normalizeName(v) {
+      return String(v ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function setBanner(message, type = "warn") {
+      const banner = document.getElementById("alertBanner");
+      if (!message) {
+        banner.className = "alert-banner";
+        banner.textContent = "";
+        return;
+      }
+      banner.className = `alert-banner show ${type}`;
+      banner.textContent = message;
+    }
+
+    function extractArrayPayload(payload, keys) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === "object") {
+        for (const k of keys) {
+          if (Array.isArray(payload[k])) return payload[k];
+        }
+      }
+      return null;
+    }
+
+    async function fetchJsonStrict(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        const rawText = await res.text();
+        let parsed = null;
+        if (rawText) {
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (_) {
+            parsed = null;
+          }
+        }
+        if (!res.ok) {
+          const serverDetail =
+            (parsed && (parsed.erro || parsed.error || parsed.message)) ||
+            (rawText ? rawText.slice(0, 180) : `HTTP ${res.status}`);
+          const err = new Error(`HTTP ${res.status}: ${serverDetail}`);
+          err.status = res.status;
+          err.body = parsed ?? rawText;
+          throw err;
+        }
+        return parsed;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("Tempo limite excedido ao falar com a API (:1025).");
+        }
+        if (err instanceof TypeError) {
+          throw new Error("Falha de rede ao conectar à API (:1025). Verifique se o serviço está ativo.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function createChart(canvasId, type, labels, data, label) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      if (charts[canvasId]) charts[canvasId].destroy();
+      charts[canvasId] = new Chart(ctx, {
+        type,
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            backgroundColor: ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: type === "doughnut" || type === "pie" } }
+        }
+      });
+    }
+
+    function parseDateSafe(item) {
+      const raw = item.criadoEm || item.createdAt || item.dataCriacao || item.data;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function resolveTechnicianInfo(ticket) {
+      const techMapById = new Map(
+        state.tecnicos
+          .filter(t => t && t.id !== undefined && t.id !== null)
+          .map(t => [String(t.id), t])
+      );
+      const techMapByName = new Map(
+        state.tecnicos
+          .filter(t => t && t.nome)
+          .map(t => [normalizeName(t.nome), t])
+      );
+
+      if (ticket.tecnicoId !== undefined && ticket.tecnicoId !== null && String(ticket.tecnicoId).trim() !== "") {
+        const byId = techMapById.get(String(ticket.tecnicoId));
+        if (byId) {
+          return {
+            nome: byId.nome || `Técnico #${ticket.tecnicoId}`,
+            especialidade: byId.especialidade || "Geral",
+            atribuido: true
+          };
+        }
+        return {
+          nome: `Técnico #${ticket.tecnicoId}`,
+          especialidade: "N/A",
+          atribuido: true
+        };
+      }
+
+      if (ticket.tecnico && String(ticket.tecnico).trim() !== "") {
+        const rawNome = String(ticket.tecnico).trim();
+        const byName = techMapByName.get(normalizeName(rawNome));
+        if (byName) {
+          return {
+            nome: byName.nome,
+            especialidade: byName.especialidade || "Geral",
+            atribuido: true
+          };
+        }
+        return {
+          nome: `${rawNome} (não cadastrado)`,
+          especialidade: "N/A",
+          atribuido: true
+        };
+      }
+
+      return {
+        nome: "Não atribuído",
+        especialidade: "N/A",
+        atribuido: false
+      };
+    }
+
+    function getFilteredData() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const tech = document.getElementById("techFilter").value;
+      const spec = document.getElementById("specFilter").value;
+      const period = document.getElementById("periodFilter").value;
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+      return state.chamados
+        .map(c => {
+          const info = resolveTechnicianInfo(c);
+          return {
+            ...c,
+            tecnicoNome: info.nome,
+            especialidade: info.especialidade,
+            _atribuido: info.atribuido,
+            _date: parseDateSafe(c)
+          };
+        })
+        .filter(item => {
+          if (st !== "ALL" && String(item.status || "").toUpperCase() !== st) return false;
+          if (tech !== "ALL") {
+            const matchesId = String(item.tecnicoId || "") === tech;
+            const matchesNome = normalizeName(item.tecnico || item.tecnicoNome) === normalizeName(tech);
+            if (!matchesId && !matchesNome) return false;
+          }
+          if (spec !== "ALL" && String(item.especialidade || "") !== spec) return false;
+          if (period === "LAST_WEEK" && item._date && item._date.getTime() < sevenDaysAgo) return false;
+          if (q) {
+            const hay = `${item.id ?? ""} ${item.titulo ?? ""} ${item.descricao ?? ""} ${item.tecnicoNome}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const k = state.sortKey || "id";
+          if (k === "id") {
+            const na = Number(a.id);
+            const nb = Number(b.id);
+            if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+              return state.sortAsc !== false ? na - nb : nb - na;
+            }
+          }
+          const va = k === "tecnico" ? a.tecnicoNome : k === "especialidade" ? a.especialidade : (a[k] ?? "");
+          const vb = k === "tecnico" ? b.tecnicoNome : k === "especialidade" ? b.especialidade : (b[k] ?? "");
+          if (typeof va === "number" && typeof vb === "number") {
+            return state.sortAsc !== false ? va - vb : vb - va;
+          }
+          return state.sortAsc !== false
+            ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
+            : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
+        });
+    }
+
+    function updateFilterOptions() {
+      const techSel = document.getElementById("techFilter");
+      const specSel = document.getElementById("specFilter");
+      const prevTech = techSel.value;
+      const prevSpec = specSel.value;
+
+      techSel.innerHTML = `<option value="ALL">Todos os técnicos</option>` +
+        state.tecnicos.map((t, idx) => {
+          const val = t && t.id !== undefined && t.id !== null ? String(t.id) : (t?.nome || String(idx));
+          const label = t?.nome || `Técnico #${val}`;
+          return `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`;
+        }).join("");
+
+      const specs = [...new Set(state.tecnicos.map(t => t?.especialidade).filter(Boolean))];
+      specSel.innerHTML = `<option value="ALL">Todas as especialidades</option>` +
+        specs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      if ([...techSel.options].some(o => o.value === prevTech)) techSel.value = prevTech;
+      if ([...specSel.options].some(o => o.value === prevSpec)) specSel.value = prevSpec;
+    }
+
+    function renderAll() {
+      const rows = getFilteredData();
+      const total = rows.length;
+      const abertos = rows.filter(r => String(r.status).toUpperCase() === "ABERTO").length;
+      const andamento = rows.filter(r => String(r.status).toUpperCase() === "EM_ANDAMENTO").length;
+      const concluidos = rows.filter(r => ["CONCLUIDO", "FECHADO", "RESOLVIDO"].includes(String(r.status).toUpperCase())).length;
+      const taxa = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAbertos").textContent = abertos;
+      document.getElementById("kpiAndamento").textContent = andamento;
+      document.getElementById("kpiConcluidos").textContent = concluidos;
+      document.getElementById("kpiTaxa").textContent = `${taxa}%`;
+
+      const statusCounts = {};
+      rows.forEach(r => {
+        const s = String(r.status || "SEM_STATUS").toUpperCase();
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      createChart("chartStatus", "doughnut", Object.keys(statusCounts), Object.values(statusCounts), "Chamados");
+
+      const techCounts = {};
+      rows.forEach(r => {
+        techCounts[r.tecnicoNome] = (techCounts[r.tecnicoNome] || 0) + 1;
+      });
+      createChart("chartTech", "bar", Object.keys(techCounts), Object.values(techCounts), "Chamados");
+
+      const specCounts = {};
+      state.tecnicos.forEach(t => {
+        const sp = t?.especialidade || "Geral";
+        specCounts[sp] = (specCounts[sp] || 0) + 1;
+      });
+      createChart("chartSpec", "bar", Object.keys(specCounts), Object.values(specCounts), "Técnicos");
+
+      const atribuidos = rows.filter(r => Boolean(r._atribuido)).length;
+      const naoAtribuidos = total - atribuidos;
+      createChart("chartAttr", "pie", ["Atribuídos", "Não atribuídos"], [atribuidos, naoAtribuidos], "Chamados");
+
+      const tbody = document.getElementById("ticketsBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6">Nenhum chamado encontrado com os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const stClean = String(r.status || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
+        const safeId = escapeHtml(r.id ?? "");
+        const displaySeq = idx + 1;
+        return `
+          <tr>
+            <td>#${displaySeq}</td>
+            <td><strong>${escapeHtml(r.titulo ?? "Sem título")}</strong><br><small style="color:var(--muted)">${escapeHtml(r.descricao ?? "")}</small></td>
+            <td><span class="status-pill st-${escapeHtml(stClean)}">${escapeHtml(stClean || "-")}</span></td>
+            <td>${escapeHtml(r.tecnicoNome)}</td>
+            <td>${escapeHtml(r.especialidade)}</td>
+            <td><button class="copy-btn" type="button" onclick="copyTicket('${safeId}')">Copiar ID</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function copyTicket(id) {
+      if (!id) return;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setBanner("Clipboard indisponível neste navegador/contexto.", "warn");
+        return;
+      }
+      navigator.clipboard.writeText(String(id))
+        .then(() => setBanner(`ID #${id} copiado para a área de transferência.`, "success"))
+        .catch(() => setBanner("Não foi possível copiar o ID.", "warn"));
+    }
+
+    function exportCsv() {
+      const rows = getFilteredData();
+      if (!rows.length) {
+        setBanner("Não há chamados filtrados para exportar em CSV.", "warn");
+        return;
+      }
+      const header = ["id", "titulo", "descricao", "status", "tecnico", "especialidade"];
+      const lines = [
+        header.join(";"),
+        ...rows.map(r => [
+          r.id ?? "",
+          `"${String(r.titulo ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.descricao ?? "").replaceAll('"', '""')}"`,
+          r.status ?? "",
+          `"${String(r.tecnicoNome ?? "").replaceAll('"', '""')}"`,
+          `"${String(r.especialidade ?? "").replaceAll('"', '""')}"`
+        ].join(";"))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `chamados_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBanner(`CSV exportado com ${rows.length} registro(s).`, "success");
+    }
+
+    async function syncData() {
+      const badge = document.getElementById("healthBadge");
+      const healthText = document.getElementById("healthText");
+      const btnRefresh = document.getElementById("btnRefresh");
+      if (btnRefresh) btnRefresh.disabled = true;
+
+      try {
+        const [rawChamados, rawTecnicos] = await Promise.all([
+          fetchJsonStrict("/api/v1/chamados", { cache: "no-store" }),
+          fetchJsonStrict("/api/v1/tecnicos", { cache: "no-store" })
+        ]);
+
+        const listaChamados = extractArrayPayload(rawChamados, ["chamados", "data", "items"]);
+        const listaTecnicos = extractArrayPayload(rawTecnicos, ["tecnicos", "data", "items"]);
+
+        if (!listaChamados || !listaTecnicos) {
+          throw new Error("A API retornou estrutura JSON inesperada.");
+        }
+
+        state.chamados = listaChamados;
+        state.tecnicos = listaTecnicos;
+
+        badge.className = "badge";
+        healthText.textContent = "API Online (1025)";
+        setBanner("", "warn");
+        document.getElementById("lastSync").textContent =
+          `Última atualização: ${new Date().toLocaleTimeString("pt-BR")}`;
+
+        updateFilterOptions();
+        renderAll();
+      } catch (err) {
+        badge.className = "badge offline";
+        healthText.textContent = "API Instável / Offline";
+        setBanner(
+          `Aviso: ${err.message} Exibindo os últimos dados carregados em memória.`,
+          "error"
+        );
+        renderAll();
+      } finally {
+        if (btnRefresh) btnRefresh.disabled = false;
+      }
+    }
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.getAttribute("data-sort");
+        if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+        else { state.sortKey = key; state.sortAsc = true; }
+        renderAll();
+      });
+    });
+
+    ["searchInput", "statusFilter", "techFilter", "specFilter", "periodFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", syncData);
+    document.getElementById("btnExport").addEventListener("click", exportCsv);
+    document.getElementById("btnTvMode").addEventListener("click", () => {
+      document.body.classList.toggle("tv-mode");
+    });
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    window.addEventListener("error", (ev) => {
+      if (ev && ev.message) {
+        setBanner(`Erro inesperado na interface: ${ev.message}`, "error");
+      }
+    });
+
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = ev && ev.reason && (ev.reason.message || String(ev.reason));
+      if (reason) {
+        setBanner(`Falha assíncrona não tratada: ${reason}`, "error");
+      }
+    });
+
+    syncData();
+  </script>
+
+  <div id="chart-type-toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.55);">
+    <span style="font-size:13px;opacity:0.85;">Gráfico alvo:</span>
+    <select id="alvoGraficoSelect" style="padding:6px 10px;border-radius:8px;">
+      <option value="all">Todos os gráficos</option>
+      <option value="status">Chamados por Status</option>
+      <option value="tecnico">Carga por Técnico</option>
+      <option value="especialidade">Especialidade dos Técnicos</option>
+      <option value="atribuicao">Atribuição de Chamados</option>
+    </select>
+    <span style="font-size:13px;opacity:0.85;margin-left:6px;">Tipo:</span>
+    <button type="button" class="btn-tipo-grafico" data-tipo="bar">Barras</button>
+    <button type="button" class="btn-tipo-grafico" data-tipo="doughnut">Rosca</button>
+    <button type="button" class="btn-tipo-grafico" data-tipo="pie">Pizza</button>
+  </div>
+
+  <script>
+  (function () {
+    function aplicarTipoGrafico(tipo, alvo) {
+      document.querySelectorAll(".btn-tipo-grafico").forEach(function (b) {
+        b.style.outline = b.dataset.tipo === tipo ? "2px solid #38bdf8" : "none";
+      });
+      if (typeof Chart !== "undefined" && Chart.instances) {
+        var list = Object.values(Chart.instances);
+        list.forEach(function (ch) {
+          var canvasId = (ch.canvas && ch.canvas.id || "").toLowerCase();
+          var match =
+            alvo === "all" ||
+            (alvo === "status" && canvasId.includes("status")) ||
+            (alvo === "tecnico" && (canvasId.includes("tecnico") || canvasId.includes("carga"))) ||
+            (alvo === "especialidade" && canvasId.includes("espec")) ||
+            (alvo === "atribuicao" && canvasId.includes("atrib"));
+          if (!match) return;
+          ch.config.type = tipo;
+          if (ch.config.options) {
+            ch.config.options.cutout = tipo === "doughnut" ? "60%" : "0%";
+          }
+          ch.update();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var alvoSel = document.getElementById("alvoGraficoSelect");
+      document.querySelectorAll(".btn-tipo-grafico").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          aplicarTipoGrafico(btn.dataset.tipo, alvoSel ? alvoSel.value : "all");
+        });
+      });
+      if (alvoSel) {
+        alvoSel.addEventListener("change", function () {
+          var ativo = document.querySelector(".btn-tipo-grafico[style*='outline']");
+          var tipo = ativo ? ativo.dataset.tipo : "bar";
+          aplicarTipoGrafico(tipo, alvoSel.value);
+        });
+      }
+    });
+  })();
+  </script>
+
+<script>
+(function () {
+  async function dispararSave(silencioso = false) {
+    try {
+      const resp = await fetch("/__save", { method: "POST" });
+      const data = await resp.json().catch(() => ({}));
+      if (!silencioso) {
+        alert(resp.ok ? ("Salvo em disco: " + (data.output || "OK")) : ("Falha ao salvar: " + (data.output || resp.status)));
+      }
+    } catch (e) {
+      if (!silencioso) alert("Erro ao chamar /__save: " + e);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const btnSave = document.getElementById("btnSaveNow");
+    if (btnSave) {
+      btnSave.addEventListener("click", () => dispararSave(false));
+    }
+    const btnRefresh = document.getElementById("btnRefresh");
+    if (btnRefresh) {
+      btnRefresh.addEventListener("click", () => setTimeout(() => dispararSave(true), 400));
+    }
+    setInterval(() => dispararSave(true), 30000);
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  const STORAGE_KEY = "chamados_apagados_ids_v1";
+
+  function getApagados() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(String));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function addApagado(id) {
+    const set = getApagados();
+    if (id !== undefined && id !== null && String(id) !== "") {
+      set.add(String(id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    }
+  }
+
+  function aplicarOcultacao() {
+    const apagados = getApagados();
+    if (!apagados.size) return;
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      const firstCell = tr.querySelector("td");
+      const idText = (firstCell ? firstCell.textContent : "").replace("#", "").trim();
+      if (idText && apagados.has(idText)) {
+        tr.style.display = "none";
+      }
+    });
+  }
+
+
+  function usuarioEhAdminApagar() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.get("admin") === "1") return true;
+      let sessao = null;
+      try { sessao = JSON.parse(sessionStorage.getItem("admin_dashboard_ativo") || "null"); } catch {}
+      try {
+        if (!sessao) sessao = JSON.parse(sessionStorage.getItem("func_chamado_logado") || "null");
+      } catch {}
+      return Boolean(
+        sessao &&
+        (sessao.ativo === true ||
+          sessao.perfil === "admin" ||
+          (Array.isArray(sessao.permissoes) && sessao.permissoes.includes("admin")))
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function injetarBotoesApagar() {
+    const ehAdminApagar = usuarioEhAdminApagar();
+    const tables = document.querySelectorAll("table");
+    tables.forEach((tbl) => {
+      if (!ehAdminApagar) {
+        tbl.querySelectorAll("th[data-col-apagar='1'], td[data-col-apagar='1']").forEach((el) => el.remove());
+        return;
+      }
+      const theadRow = tbl.querySelector("thead tr");
+      if (theadRow && !theadRow.querySelector("th[data-col-apagar='1']")) {
+        const th = document.createElement("th");
+        th.setAttribute("data-col-apagar", "1");
+        th.textContent = "Ações";
+        theadRow.appendChild(th);
+      }
+
+      tbl.querySelectorAll("tbody tr").forEach((tr) => {
+        if (tr.querySelector("td[data-col-apagar='1']")) return;
+        const cells = tr.querySelectorAll("td");
+        if (!cells.length) return;
+
+        const idVal = cells[0].textContent.replace("#", "").trim();
+        const tituloVal = cells[1] ? cells[1].textContent.trim() : "";
+        const descVal = cells[2] ? cells[2].textContent.trim() : "";
+
+        const td = document.createElement("td");
+        td.setAttribute("data-col-apagar", "1");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.textContent = "Apagar";
+        btn.style.padding = "4px 8px";
+        btn.style.fontSize = "12px";
+
+        btn.addEventListener("click", async () => {
+          if (!confirm(`Apagar chamado #${idVal} (${tituloVal || "sem título"})?`)) return;
+          addApagado(idVal);
+          tr.style.display = "none";
+          try {
+            await fetch("/__delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: idVal, titulo: tituloVal, descricao: descVal })
+            });
+            await fetch("/__save", { method: "POST" });
+          } catch (e) {
+            console.warn("Erro ao sincronizar exclusão:", e);
+          }
+        });
+
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+    });
+
+    aplicarOcultacao();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    injetarBotoesApagar();
+    const obs = new MutationObserver(() => injetarBotoesApagar());
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+
+
+<!-- LAPIS_CHAMADOS_ADMIN -->
+<style>
+  #topoBadgeAdmin {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    border: 1px solid #60a5fa;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.55);
+  }
+  #topoBadgeAdmin .tag-adm {
+    background: #22c55e;
+    color: #052e16;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .btn-lapis-chamado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    background: rgba(37, 99, 235, 0.18);
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 0.85rem;
+    vertical-align: middle;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .btn-lapis-chamado:hover {
+    background: #2563eb;
+    transform: scale(1.06);
+  }
+  #modalEditarChamado {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #modalEditarChamado .box-edit {
+    width: 100%;
+    max-width: 420px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  #modalEditarChamado label {
+    display: block;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 10px;
+    margin-bottom: 4px;
+  }
+  #modalEditarChamado input, #modalEditarChamado select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+  }
+  .acoes-modal-edit {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+</style>
+
+<div id="topoBadgeAdmin" title="Administrador ativo no dashboard">
+  <span>🛡️</span>
+  <span id="nomeTopoAdmin">Felipe Pereira</span>
+  <span class="tag-adm">ADMIN</span>
+</div>
+
+<div id="modalEditarChamado" role="dialog" aria-modal="true" aria-labelledby="tituloModalEdit">
+  <div class="box-edit">
+    <strong id="tituloModalEdit" style="font-size:1.02rem;">Editar Chamado</strong>
+    <div id="subModalEdit" style="font-size:0.82rem;color:#94a3b8;margin-top:2px;"></div>
+
+    <label for="editStatusSel">Status</label>
+    <select id="editStatusSel">
+      <option value="ABERTO">ABERTO</option>
+      <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+      <option value="AGUARDANDO">AGUARDANDO</option>
+      <option value="CONCLUIDO">CONCLUIDO</option>
+</select>
+
+    <label for="editTecnicoInp">Técnico responsável</label>
+    <input id="editTecnicoInp" type="text" placeholder="Ex.: Felipe Pereira ou Maria Eduarda" />
+
+    <div id="msgModalEdit" style="margin-top:10px;font-size:0.84rem;min-height:18px;"></div>
+
+    <div class="acoes-modal-edit">
+      <button id="btnCancelarEdit" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;">Cancelar</button>
+      <button id="btnSalvarEdit" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  let sessao = null;
+  try { sessao = JSON.parse(sessionStorage.getItem("admin_dashboard_ativo") || "null"); } catch {}
+  try {
+    if (!sessao) sessao = JSON.parse(sessionStorage.getItem("func_chamado_logado") || "null");
+  } catch {}
+
+  const ehAdmin = Boolean(
+    params.get("admin") === "1" ||
+    (sessao && (sessao.ativo === true || sessao.perfil === "admin" || (Array.isArray(sessao.permissoes) && sessao.permissoes.includes("admin"))))
+  );
+
+  const badgeTopo = document.getElementById("topoBadgeAdmin");
+  const nomeTopo = document.getElementById("nomeTopoAdmin");
+  if (ehAdmin && badgeTopo) {
+    if (nomeTopo && sessao && sessao.nome) {
+      nomeTopo.textContent = sessao.nome;
+    }
+    badgeTopo.style.display = "flex";
+  }
+
+  const modal = document.getElementById("modalEditarChamado");
+  const subModal = document.getElementById("subModalEdit");
+  const selStatus = document.getElementById("editStatusSel");
+  const inpTecnico = document.getElementById("editTecnicoInp");
+  const msgEdit = document.getElementById("msgModalEdit");
+  let chamadoAtualId = null;
+
+  function abrirModal(id, statusAtual = "", tecnicoAtual = "") {
+    chamadoAtualId = id;
+    if (subModal) subModal.textContent = `ID do chamado: ${id}`;
+    if (selStatus && statusAtual) {
+      const match = Array.from(selStatus.options).find(o => o.value.toLowerCase() === String(statusAtual).toLowerCase());
+      if (match) selStatus.value = match.value;
+    }
+    if (inpTecnico) inpTecnico.value = tecnicoAtual || "";
+    if (msgEdit) { msgEdit.textContent = ""; msgEdit.style.color = "#93c5fd"; }
+    if (modal) modal.style.display = "flex";
+  }
+
+  function fecharModal() {
+    if (modal) modal.style.display = "none";
+    chamadoAtualId = null;
+  }
+
+  document.getElementById("btnCancelarEdit")?.addEventListener("click", fecharModal);
+  modal?.addEventListener("click", (e) => { if (e.target === modal) fecharModal(); });
+
+  async function enviarUpdate(id, status, tecnico) {
+    const payloads = [
+      { status, tecnico_responsavel: tecnico, tecnico },
+      { status: status === "Resolvido" ? "CONCLUIDO" : status, tecnico_responsavel: tecnico, tecnico }
+    ];
+    let ultimoErro = "";
+    for (const bodyObj of payloads) {
+      for (const method of ["PATCH", "PUT", "POST"]) {
+        try {
+          const res = await fetch(`/api/v1/chamados/${encodeURIComponent(id)}`, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj)
+          });
+          if (res.ok) return true;
+          ultimoErro = `HTTP ${res.status}`;
+        } catch (err) {
+          ultimoErro = err.message;
+        }
+      }
+    }
+    throw new Error(ultimoErro || "Falha ao atualizar");
+  }
+
+  document.getElementById("btnSalvarEdit")?.addEventListener("click", async () => {
+    if (!chamadoAtualId) return;
+    const status = selStatus ? selStatus.value : "ABERTO";
+    const tecnico = inpTecnico ? inpTecnico.value.trim() : "";
+    if (msgEdit) { msgEdit.textContent = "Salvando..."; msgEdit.style.color = "#cbd5e1"; }
+    try {
+      await enviarUpdate(chamadoAtualId, status, tecnico);
+      if (msgEdit) { msgEdit.textContent = "Atualizado com sucesso!"; msgEdit.style.color = "#4ade80"; }
+      const btnAtualizar = Array.from(document.querySelectorAll("button")).find(b => /atualizar agora/i.test(b.textContent || ""));
+      if (btnAtualizar) btnAtualizar.click();
+      setTimeout(fecharModal, 450);
+    } catch (err) {
+      if (msgEdit) { msgEdit.textContent = `Erro: ${err.message}`; msgEdit.style.color = "#f87171"; }
+    }
+  });
+
+  function extrairIdDeElemento(el) {
+    const attrId = el.getAttribute("data-id") || el.getAttribute("data-chamado-id") || el.dataset?.id || "";
+    if (attrId.trim()) return attrId.trim();
+    const txt = (el.innerText || el.textContent || "").trim();
+    const m = txt.match(/(?:#|ID[:\s-]*)([A-Za-z0-9_-]{1,24})/i);
+    if (m) return m[1];
+    const primeiraCelula = el.querySelector("td, th");
+    if (primeiraCelula) {
+      const cTxt = (primeiraCelula.textContent || "").trim().replace(/^#/, "");
+      if (/^[A-Za-z0-9_-]{1,24}$/.test(cTxt)) return cTxt;
+    }
+    return "";
+  }
+
+  function injetarLapisEmChamados() {
+    if (!ehAdmin) return;
+    const candidatos = document.querySelectorAll("tr, [data-chamado], .chamado, .chamado-item, .ticket, .card-chamado");
+    candidatos.forEach((item) => {
+      if (item.closest("#modalEditarChamado") || item.closest("#topoBadgeAdmin")) return;
+      if (item.querySelector(":scope > .btn-lapis-chamado, td .btn-lapis-chamado, .btn-lapis-chamado")) return;
+      if (item.tagName === "TR" && item.querySelector("th") && !item.querySelector("td")) return;
+
+      const id = extrairIdDeElemento(item);
+      if (!id) return;
+
+      const lapis = document.createElement("button");
+      lapis.type = "button";
+      lapis.className = "btn-lapis-chamado";
+      lapis.title = `Editar chamado ${id}`;
+      lapis.setAttribute("aria-label", `Editar chamado ${id}`);
+      lapis.textContent = "✏️";
+      lapis.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const textoItem = item.innerText || "";
+        const statusDetectado = /(ABERTO|EM_ANDAMENTO|CONCLUIDO|AGUARDANDO|Resolvido)/i.exec(textoItem)?.[1] || "";
+        abrirModal(id, statusDetectado, "");
+      });
+
+      const ultimaCelula = item.tagName === "TR" ? item.querySelector("td:last-child") : null;
+      if (ultimaCelula) {
+        ultimaCelula.appendChild(lapis);
+      } else {
+        item.appendChild(lapis);
+      }
+    });
+  }
+
+  injetarLapisEmChamados();
+  const observer = new MutationObserver(() => injetarLapisEmChamados());
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- MODAL_EDITAR_TECNICO_ID_V2 -->
+<script>
+(() => {
+  let tecnicosCache = [];
+
+  async function carregarTecnicos() {
+    if (tecnicosCache.length) return tecnicosCache;
+    try {
+      const res = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : (data.tecnicos || data.data || data.items || []);
+      tecnicosCache = lista;
+      return lista;
+    } catch {
+      return [];
+    }
+  }
+
+  function resolverTecnicoId(valorDigitado) {
+    const limpo = String(valorDigitado || "").trim();
+    if (!limpo) return undefined;
+    if (/^\d+$/.test(limpo)) return Number(limpo);
+    const achado = tecnicosCache.find(t =>
+      String(t.nome || t.name || "").toLowerCase() === limpo.toLowerCase() ||
+      String(t.nome || t.name || "").toLowerCase().includes(limpo.toLowerCase())
+    );
+    if (achado && achado.id !== undefined) return Number.isFinite(Number(achado.id)) ? Number(achado.id) : achado.id;
+    return limpo;
+  }
+
+  async function prepararSeletorTecnicos() {
+    const inp = document.getElementById("editTecnicoInp");
+    if (!inp) return;
+    let dl = document.getElementById("listaTecnicosApi");
+    if (!dl) {
+      dl = document.createElement("datalist");
+      dl.id = "listaTecnicosApi";
+      document.body.appendChild(dl);
+      inp.setAttribute("list", "listaTecnicosApi");
+    }
+    const lista = await carregarTecnicos();
+    dl.innerHTML = lista.map(t => {
+      const nome = t.nome || t.name || "";
+      const id = t.id ?? "";
+      return `<option value="${String(nome).replace(/"/g, "&quot;")}"></option><option value="${String(id).replace(/"/g, "&quot;")}"></option>`;
+    }).join("");
+  }
+
+  window.addEventListener("DOMContentLoaded", prepararSeletorTecnicos);
+  prepararSeletorTecnicos();
+
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    await carregarTecnicos();
+    const tecnicoId = resolverTecnicoId(tecnicoInput);
+    const bodyObj = { status };
+    if (tecnicoId !== undefined) {
+      bodyObj.tecnicoId = tecnicoId;
+      bodyObj.tecnico_id = tecnicoId;
+    }
+    const url = `/api/v1/chamados/${encodeURIComponent(id)}`;
+    let ultimoDetalhe = "";
+    for (const method of ["PATCH", "PUT", "POST"]) {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (res.ok) return true;
+      const txt = await res.text().catch(() => "");
+      ultimoDetalhe = `HTTP ${res.status} (${method}): ${txt.slice(0, 120)}`;
+      if (res.status !== 404 && res.status !== 405) break;
+    }
+    throw new Error(ultimoDetalhe || "Falha ao atualizar chamado");
+  };
+})();
+</script>
+
+
+<!-- CORRIGIR_SALVAR_MODAL_V3 -->
+<script>
+(() => {
+  const btnSalvar = document.getElementById("btnSalvarEdit");
+  if (!btnSalvar) return;
+  const novoBtn = btnSalvar.cloneNode(true);
+  btnSalvar.parentNode.replaceChild(novoBtn, btnSalvar);
+
+  novoBtn.addEventListener("click", async () => {
+    const sub = document.getElementById("subModalEdit")?.textContent || "";
+    const id = (sub.replace(/^ID do chamado:\s*/i, "") || "").trim();
+    const status = document.getElementById("editStatusSel")?.value || "ABERTO";
+    const tecnico = (document.getElementById("editTecnicoInp")?.value || "").trim();
+    const msgEdit = document.getElementById("msgModalEdit");
+    const modal = document.getElementById("modalEditarChamado");
+
+    if (!id) {
+      if (msgEdit) { msgEdit.textContent = "ID do chamado não encontrado."; msgEdit.style.color = "#f87171"; }
+      return;
+    }
+    if (msgEdit) { msgEdit.textContent = "A guardar..."; msgEdit.style.color = "#cbd5e1"; }
+
+    try {
+      if (typeof window.enviarUpdate !== "function") {
+        throw new Error("Função enviarUpdate não carregada");
+      }
+      await window.enviarUpdate(id, status, tecnico);
+      if (msgEdit) { msgEdit.textContent = "Atualizado com sucesso!"; msgEdit.style.color = "#4ade80"; }
+      const btnAtualizar = Array.from(document.querySelectorAll("button")).find(b => /atualizar agora/i.test(b.textContent || ""));
+      if (btnAtualizar) btnAtualizar.click();
+      setTimeout(() => { if (modal) modal.style.display = "none"; }, 450);
+    } catch (err) {
+      if (msgEdit) { msgEdit.textContent = `Erro: ${err.message}`; msgEdit.style.color = "#f87171"; }
+    }
+  });
+})();
+</script>
+
+
+<!-- PUT_COM_TITULO_DESCRICAO_V4 -->
+<script>
+(() => {
+  async function obterChamadoAtual(id) {
+    try {
+      const res = await fetch(`/api/v1/chamados/${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        return data && data.chamado ? data.chamado : data;
+      }
+    } catch {}
+    return null;
+  }
+
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    const atual = await obterChamadoAtual(id) || {};
+    const titulo = atual.titulo ?? atual.title ?? `Chamado #${id}`;
+    const descricao = atual.descricao ?? atual.description ?? "";
+
+    let tecnicoId;
+    const limpoTec = String(tecnicoInput ?? "").trim();
+    if (limpoTec !== "") {
+      if (/^\d+$/.test(limpoTec)) {
+        tecnicoId = Number(limpoTec);
+      } else {
+        try {
+          const rTec = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+          if (rTec.ok) {
+            const dTec = await rTec.json();
+            const lista = Array.isArray(dTec) ? dTec : (dTec.tecnicos || dTec.data || dTec.items || []);
+            const achado = lista.find(t =>
+              String(t.nome || t.name || "").toLowerCase() === limpoTec.toLowerCase() ||
+              String(t.nome || t.name || "").toLowerCase().includes(limpoTec.toLowerCase())
+            );
+            if (achado && achado.id !== undefined) {
+              tecnicoId = /^\d+$/.test(String(achado.id)) ? Number(achado.id) : achado.id;
+            }
+          }
+        } catch {}
+        if (tecnicoId === undefined) tecnicoId = limpoTec;
+      }
+    } else if (atual.tecnicoId !== undefined) {
+      tecnicoId = atual.tecnicoId;
+    }
+
+    const bodyObj = {
+      titulo,
+      descricao,
+      status
+    };
+    if (tecnicoId !== undefined) {
+      bodyObj.tecnicoId = tecnicoId;
+    }
+
+    const url = `/api/v1/chamados/${encodeURIComponent(id)}`;
+    let ultimoDetalhe = "";
+    for (const method of ["PUT", "PATCH", "POST"]) {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (res.ok) return true;
+      const txt = await res.text().catch(() => "");
+      ultimoDetalhe = `HTTP ${res.status} (${method}): ${txt.slice(0, 160)}`;
+      if (res.status !== 404 && res.status !== 405) {
+        if (method === "PUT") continue;
+      }
+    }
+    throw new Error(ultimoDetalhe || "Falha ao atualizar chamado");
+  };
+})();
+</script>
+
+
+<!-- SELECT_TODOS_TECNICOS_V5 -->
+<script>
+(() => {
+  const TECNICOS_BASE = [
+    { id: 1, nome: "Felipe Pereira" },
+    { id: 2, nome: "Maria Eduarda" }
+  ];
+
+  let mapaTecnicos = new Map();
+
+  function registrarTecnico(id, nome) {
+    const nomeLimpo = String(nome || "").trim();
+    const idLimpo = id !== undefined && id !== null && String(id).trim() !== "" ? String(id).trim() : "";
+    if (!nomeLimpo && !idLimpo) return;
+    const chave = (idLimpo || nomeLimpo).toLowerCase();
+    const anterior = mapaTecnicos.get(chave) || {};
+    mapaTecnicos.set(chave, {
+      id: idLimpo || anterior.id || "",
+      nome: nomeLimpo || anterior.nome || `Técnico #${idLimpo}`
+    });
+  }
+
+  function coletarTecnicosLocais() {
+    TECNICOS_BASE.forEach(t => registrarTecnico(t.id, t.nome));
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (/tecnic/i.test(k)) {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          const arr = Array.isArray(parsed) ? parsed : (parsed?.tecnicos || parsed?.data || []);
+          if (Array.isArray(arr)) {
+            arr.forEach(t => {
+              if (typeof t === "string") registrarTecnico("", t);
+              else if (t && typeof t === "object") registrarTecnico(t.id ?? t.tecnicoId ?? "", t.nome ?? t.name ?? t.tecnico ?? "");
+            });
+          }
+        }
+      }
+    } catch {}
+
+    try {
+      const selExistentes = document.querySelectorAll("select");
+      selExistentes.forEach(s => {
+        if (s.id === "editTecnicoSelect" || s.id === "editStatusSel") return;
+        const rotulo = (s.id || s.name || s.ariaLabel || "").toLowerCase();
+        if (/tecnic/.test(rotulo)) {
+          Array.from(s.options).forEach(opt => {
+            const txt = (opt.textContent || "").trim();
+            if (txt && !/todos|selecione|não atribu/i.test(txt)) {
+              registrarTecnico(opt.value, txt);
+            }
+          });
+        }
+      });
+    } catch {}
+  }
+
+  async function carregarTodosTecnicos() {
+    coletarTecnicosLocais();
+    try {
+      const res = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const lista = Array.isArray(data) ? data : (data.tecnicos || data.data || data.items || []);
+        lista.forEach(t => {
+          if (typeof t === "string") registrarTecnico("", t);
+          else if (t && typeof t === "object") registrarTecnico(t.id ?? t.tecnicoId ?? "", t.nome ?? t.name ?? t.tecnico ?? "");
+        });
+      }
+    } catch {}
+    return Array.from(mapaTecnicos.values());
+  }
+
+  async function garantirSelectTecnico() {
+    const inpAntigo = document.getElementById("editTecnicoInp");
+    let sel = document.getElementById("editTecnicoSelect");
+
+    if (!sel && inpAntigo && inpAntigo.parentNode) {
+      sel = document.createElement("select");
+      sel.id = "editTecnicoSelect";
+      sel.style.width = "100%";
+      sel.style.boxSizing = "border-box";
+      sel.style.padding = "9px 10px";
+      sel.style.borderRadius = "8px";
+      sel.style.border = "1px solid #475569";
+      sel.style.background = "#1e293b";
+      sel.style.color = "#f8fafc";
+      inpAntigo.style.display = "none";
+      inpAntigo.parentNode.insertBefore(sel, inpAntigo.nextSibling);
+    }
+    if (!sel) return null;
+
+    const lista = await carregarTodosTecnicos();
+    const valorAtual = sel.value || inpAntigo?.value || "";
+
+    sel.innerHTML = `<option value="">-- Sem técnico / Não atribuído --</option>` + lista.map(t => {
+      const val = t.id || t.nome;
+      const label = t.id ? `${t.nome} (ID ${t.id})` : t.nome;
+      return `<option value="${String(val).replace(/"/g, "&quot;")}" data-id="${String(t.id).replace(/"/g, "&quot;")}" data-nome="${String(t.nome).replace(/"/g, "&quot;")}">${String(label).replace(/</g, "&lt;")}</option>`;
+    }).join("");
+
+    if (valorAtual) {
+      const achado = Array.from(sel.options).find(o =>
+        o.value === valorAtual ||
+        (o.dataset.id && o.dataset.id === valorAtual) ||
+        (o.dataset.nome && o.dataset.nome.toLowerCase() === valorAtual.toLowerCase())
+      );
+      if (achado) sel.value = achado.value;
+    }
+    return sel;
+  }
+
+  const origEnviarUpdate = window.enviarUpdate;
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    const sel = document.getElementById("editTecnicoSelect");
+    const optSelecionada = sel ? sel.options[sel.selectedIndex] : null;
+    const tecnicoEscolhido = optSelecionada
+      ? (optSelecionada.dataset.id || optSelecionada.value || "")
+      : tecnicoInput;
+    if (typeof origEnviarUpdate === "function") {
+      return await origEnviarUpdate(id, status, tecnicoEscolhido);
+    }
+    throw new Error("Função enviarUpdate não disponível");
+  };
+
+  const modal = document.getElementById("modalEditarChamado");
+  if (modal) {
+    const obs = new MutationObserver(() => {
+      if (modal.style.display !== "none") {
+        garantirSelectTecnico();
+      }
+    });
+    obs.observe(modal, { attributes: true, attributeFilter: ["style"] });
+  }
+
+  window.addEventListener("DOMContentLoaded", garantirSelectTecnico);
+  garantirSelectTecnico();
+})();
+</script>
+
+
+<!-- TECNICOS_EXTRAS_ID_3_4_V7 -->
+<script>
+(() => {
+  const extras = [
+    { id: 3, nome: "Maria Eduarda Morelo Dias", especialidade: "Front-END" },
+    { id: 4, nome: "Felipe Pereira Limeira de Souza", especialidade: "Banco de dados" }
+  ];
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch(input, init);
+    if (/\/api\/v1\/tecnicos(?:\?|$)/.test(url) && resp.ok) {
+      try {
+        const clone = resp.clone();
+        const data = await clone.json();
+        const lista = Array.isArray(data) ? data : (Array.isArray(data?.tecnicos) ? data.tecnicos : null);
+        if (lista) {
+          extras.forEach(ext => {
+            const existe = lista.some(t => String(t.id) === String(ext.id) || String(t.nome || "").toLowerCase() === ext.nome.toLowerCase());
+            if (!existe) lista.push(ext);
+          });
+          const corpo = Array.isArray(data) ? JSON.stringify(lista) : JSON.stringify({ ...data, tecnicos: lista });
+          return new Response(corpo, {
+            status: resp.status,
+            statusText: resp.statusText,
+            headers: resp.headers
+          });
+        }
+      } catch {}
+    }
+    return resp;
+  };
+})();
+</script>
+
+
+<!-- COR_STATUS_AGUARDANDO_V9 -->
+<style>
+  .badge-status-aguardando,
+  [data-status="AGUARDANDO"] .badge,
+  [data-status="AGUARDANDO"] span {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(234, 179, 8, 0.22);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    color: #fde047;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+</style>
+<script>
+(() => {
+  function colorirAguardando() {
+    document.querySelectorAll("td, span, div, button, tr").forEach((el) => {
+      if (el.closest("#modalEditarChamado") || el.closest("script") || el.closest("style")) return;
+      const filhos = Array.from(el.children || []);
+      const ehFolhaOuBadge = filhos.length === 0 || (filhos.length === 1 && filhos[0].classList.contains("btn-lapis-chamado"));
+      const txt = (el.textContent || "").trim();
+      if (ehFolhaOuBadge && /^AGUARDANDO$/i.test(txt) && !el.dataset.corAguardandoAplicada) {
+        el.dataset.corAguardandoAplicada = "1";
+        el.classList.add("badge-status-aguardando");
+        el.style.display = "inline-block";
+        el.style.padding = "3px 10px";
+        el.style.borderRadius = "999px";
+        el.style.backgroundColor = "rgba(234, 179, 8, 0.22)";
+        el.style.border = "1px solid rgba(250, 204, 21, 0.55)";
+        el.style.color = "#fde047";
+        el.style.fontWeight = "700";
+        el.style.fontSize = "0.78rem";
+      }
+    });
+  }
+  colorirAguardando();
+  const obs = new MutationObserver(colorirAguardando);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- BOTOES_VOLTAR_LOGIN_E_SAIR_V1 -->
+<style>
+  #barraAcoesSessaoDash {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .btn-sessao-dash {
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .btn-sessao-dash:hover {
+    transform: translateY(-1px);
+    background: #1e293b;
+    border-color: #60a5fa;
+  }
+  #btnSairDash {
+    border-color: rgba(248, 113, 113, 0.55);
+    background: rgba(127, 29, 29, 0.85);
+    color: #fef2f2;
+  }
+  #btnSairDash:hover {
+    background: #dc2626;
+    border-color: #fca5a5;
+  }
+</style>
+
+<div id="barraAcoesSessaoDash" aria-label="Ações de sessão">
+  
+  <button id="btnSairDash" class="btn-sessao-dash" type="button">Sair</button>
+</div>
+
+<script>
+(() => {
+  function resetarESairParaLogin() {
+    try {
+      sessionStorage.removeItem("admin_dashboard_ativo");
+      sessionStorage.removeItem("func_chamado_logado");
+      sessionStorage.removeItem("usuario_logado");
+      sessionStorage.removeItem("perfil_logado");
+    } catch {}
+    window.location.href = "/abrir_chamado.html";
+  }
+
+  document.getElementById("btnVoltarLoginDash")?.addEventListener("click", resetarESairParaLogin);
+  document.getElementById("btnSairDash")?.addEventListener("click", resetarESairParaLogin);
+})();
+</script>
+
+
+<!-- APENAS_BOTAO_SAIR_V2 -->
+<script>
+(() => {
+  const btnVoltar = document.getElementById("btnVoltarLoginDash");
+  if (btnVoltar) btnVoltar.remove();
+})();
+</script>
+
+
+
+<!-- ANIMACAO_EXPANDIR_GRAFICOS_V2 -->
+<style>
+  #overlayOfuscacaoGrafico {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9990;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  #overlayOfuscacaoGrafico.ativo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .container-grafico-foco {
+    position: relative !important;
+    z-index: 9995 !important;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.28) !important;
+    border-radius: 14px;
+    transition: box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .grafico-item-expandido {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, box-shadow 0.25s ease !important;
+    filter: brightness(1.18) saturate(1.22) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65)) !important;
+    position: relative;
+  }
+  .grafico-item-esmaecido {
+    opacity: 0.22 !important;
+    filter: grayscale(35%) brightness(0.75) !important;
+    transition: opacity 0.22s ease, filter 0.22s ease, transform 0.22s ease !important;
+  }
+</style>
+
+<div id="overlayOfuscacaoGrafico" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const overlay = document.getElementById("overlayOfuscacaoGrafico");
+  const estadoCanvas = new WeakMap();
+  let containerFocadoAtual = null;
+
+  function acharContainerGrafico(el) {
+    if (!el || !el.closest) return null;
+    return (
+      el.closest("[class*='chart'], [class*='grafico'], [id*='chart'], [id*='grafico'], .card, .panel, .box") ||
+      el.parentElement
+    );
+  }
+
+  function limparTodoDestaque() {
+    if (overlay) overlay.classList.remove("ativo");
+
+    if (containerFocadoAtual) {
+      containerFocadoAtual.classList.remove("container-grafico-foco");
+      containerFocadoAtual = null;
+    }
+
+    document.querySelectorAll(".grafico-item-expandido, .grafico-item-esmaecido").forEach((el) => {
+      el.classList.remove("grafico-item-expandido", "grafico-item-esmaecido");
+      if (el instanceof HTMLElement) {
+        el.style.transform = "";
+        el.style.opacity = "";
+        el.style.filter = "";
+        el.style.boxShadow = "";
+      } else if (el instanceof SVGElement) {
+        el.removeAttribute("transform");
+        el.style.opacity = "";
+        el.style.filter = "";
+      }
+    });
+
+    if (typeof window.Chart !== "undefined") {
+      document.querySelectorAll("canvas").forEach((canvas) => {
+        const chart =
+          (window.Chart.getChart && window.Chart.getChart(canvas)) ||
+          canvas.__chartjsInstance ||
+          null;
+        const info = estadoCanvas.get(canvas);
+        if (chart && chart.data && Array.isArray(chart.data.datasets) && info && info.selecionado !== null) {
+          info.selecionado = null;
+          chart.data.datasets.forEach((ds, idx) => {
+            const orig = info.origOffsets.get(idx);
+            if (orig !== undefined) ds.offset = orig;
+            else delete ds.offset;
+          });
+          chart.update();
+        }
+      });
+    }
+  }
+
+  function ativarFocoContainer(el) {
+    const cont = acharContainerGrafico(el);
+    if (containerFocadoAtual && containerFocadoAtual !== cont) {
+      containerFocadoAtual.classList.remove("container-grafico-foco");
+    }
+    containerFocadoAtual = cont;
+    if (containerFocadoAtual) {
+      containerFocadoAtual.classList.add("container-grafico-foco");
+    }
+    if (overlay) overlay.classList.add("ativo");
+  }
+
+  if (overlay) {
+    overlay.addEventListener("click", limparTodoDestaque);
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") limparTodoDestaque();
+  });
+
+  function aplicarAnimacaoChartJs() {
+    if (typeof window.Chart === "undefined") return;
+    document.querySelectorAll("canvas").forEach((canvas) => {
+      const chart =
+        (window.Chart.getChart && window.Chart.getChart(canvas)) ||
+        canvas.__chartjsInstance ||
+        null;
+      if (!chart || !chart.data || !Array.isArray(chart.data.datasets)) return;
+
+      let info = estadoCanvas.get(canvas);
+      if (!info) {
+        info = { selecionado: null, origOffsets: new Map() };
+        chart.data.datasets.forEach((ds, idx) => {
+          info.origOffsets.set(idx, Array.isArray(ds.offset) ? [...ds.offset] : ds.offset);
+        });
+        estadoCanvas.set(canvas, info);
+      }
+
+      if (canvas.dataset.animClickV2 === "1") return;
+      canvas.dataset.animClickV2 = "1";
+
+      canvas.style.cursor = "pointer";
+      canvas.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const pontos = chart.getElementsAtEventForMode(ev, "nearest", { intersect: true }, true);
+        if (!pontos || !pontos.length) {
+          limparTodoDestaque();
+          return;
+        }
+
+        const primeiro = pontos[0];
+        const chave = `${primeiro.datasetIndex}:${primeiro.index}`;
+        const jaSelecionado = info.selecionado === chave;
+
+        if (jaSelecionado) {
+          limparTodoDestaque();
+          return;
+        }
+
+        chart.data.datasets.forEach((ds, idx) => {
+          const total = Array.isArray(ds.data) ? ds.data.length : 0;
+          ds.offset = Array.from({ length: total }, (_, i) =>
+            idx === primeiro.datasetIndex && i === primeiro.index ? 28 : 0
+          );
+        });
+
+        info.selecionado = chave;
+        ativarFocoContainer(canvas);
+        chart.update();
+      });
+    });
+  }
+
+  function aplicarAnimacaoDomESvg() {
+    const seletores = [
+      "svg path",
+      "svg circle",
+      "svg rect",
+      "svg polygon",
+      "[data-fatia]",
+      "[data-segmento]",
+      "[data-barra]",
+      ".barra-grafico",
+      ".fatia-grafico"
+    ];
+
+    document.querySelectorAll(seletores.join(",")).forEach((el) => {
+      if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
+      if (el.closest("#modalEditarChamado") || el.closest("#overlayOfuscacaoGrafico")) return;
+      if (el.dataset.animDomV2 === "1") return;
+
+      const pai = el.parentElement;
+      if (!pai) return;
+      const dentroDeGrafico = pai.closest("svg, [class*='chart'], [class*='grafico'], [id*='chart'], [id*='grafico']");
+      if (!dentroDeGrafico) return;
+
+      if (el instanceof SVGElement && el.tagName.toLowerCase() === "path") {
+        const d = (el.getAttribute("d") || "").trim();
+        if (!d || d.length < 6) return;
+      }
+
+      el.dataset.animDomV2 = "1";
+      if (el instanceof HTMLElement) el.style.cursor = "pointer";
+
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const jaExpandido = el.classList.contains("grafico-item-expandido");
+        const irmaos = Array.from(pai.children).filter(
+          (c) => (c instanceof HTMLElement || c instanceof SVGElement) && c !== el
+        );
+
+        document.querySelectorAll(".grafico-item-expandido, .grafico-item-esmaecido").forEach((item) => {
+          item.classList.remove("grafico-item-expandido", "grafico-item-esmaecido");
+          if (item instanceof HTMLElement) {
+            item.style.transform = "";
+            item.style.opacity = "";
+            item.style.filter = "";
+            item.style.boxShadow = "";
+          } else if (item instanceof SVGElement) {
+            item.removeAttribute("transform");
+            item.style.opacity = "";
+            item.style.filter = "";
+          }
+        });
+
+        if (jaExpandido) {
+          limparTodoDestaque();
+          return;
+        }
+
+        el.classList.add("grafico-item-expandido");
+        if (el instanceof HTMLElement) {
+          el.style.transform = "scale(1.15) translateY(-7px)";
+          el.style.boxShadow = "0 16px 32px rgba(0, 0, 0, 0.65)";
+        } else if (el instanceof SVGElement) {
+          const box = el.getBBox ? el.getBBox() : { x: 0, y: 0, width: 0, height: 0 };
+          const cx = box.x + box.width / 2;
+          const cy = box.y + box.height / 2;
+          el.setAttribute("transform", `translate(${cx}, ${cy}) scale(1.14) translate(${-cx}, ${-cy})`);
+        }
+
+        irmaos.forEach((outro) => {
+          outro.classList.add("grafico-item-esmaecido");
+          outro.style.opacity = "0.22";
+        });
+
+        ativarFocoContainer(el);
+      });
+    });
+  }
+
+  function rodar() {
+    aplicarAnimacaoChartJs();
+    aplicarAnimacaoDomESvg();
+  }
+
+  rodar();
+  setInterval(rodar, 1000);
+  const obs = new MutationObserver(rodar);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+
+
+
+
+
+
+<script>
+(() => {
+  function ocultarBotaoSairTopo() {
+    document.querySelectorAll("button, a, [role='button']").forEach((el) => {
+      if (el.closest("#menuSuspensoLateralWrap")) return;
+      const texto = (el.textContent || "").trim().toLowerCase();
+      if (texto !== "sair") return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 110 && rect.left < 180) {
+        el.style.display = "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ocultarBotaoSairTopo);
+  } else {
+    ocultarBotaoSairTopo();
+  }
+  setTimeout(ocultarBotaoSairTopo, 250);
+  setTimeout(ocultarBotaoSairTopo, 900);
+})();
+</script>
+
+
+
+
+
+
+<!-- HISTORICO_PERFIL_ADMIN -->
+<script>
+(() => {
+  const CHAVE_HIST = "historico_admin_chamados_v1";
+  const DESTINO_LOGIN = "/abrir_chamado.html";
+  let menuSuspensoAberto = false;
+  let logVisivel = false;
+  let timerFechar = null;
+  let botoesMovidosParaMenu = [];
+
+  function obterSessao() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      let sessao = null;
+      try { sessao = JSON.parse(sessionStorage.getItem("admin_dashboard_ativo") || "null"); } catch {}
+      try {
+        if (!sessao) sessao = JSON.parse(sessionStorage.getItem("func_chamado_logado") || "null");
+      } catch {}
+      const ehAdmin = Boolean(
+        params.get("admin") === "1" ||
+        (sessao && (sessao.ativo === true || sessao.perfil === "admin" || (Array.isArray(sessao.permissoes) && sessao.permissoes.includes("admin"))))
+      );
+      const nome = (sessao && (sessao.nome || sessao.usuario)) || (ehAdmin ? "Admin" : "Usuário");
+      return { ehAdmin, nome };
+    } catch (_) {
+      return { ehAdmin: false, nome: "Usuário" };
+    }
+  }
+
+  function lerListaLog() {
+    try { return JSON.parse(sessionStorage.getItem(CHAVE_HIST) || "[]"); } catch { return []; }
+  }
+
+  function salvarLogAdmin(acao, dados = {}) {
+    const info = obterSessao();
+    if (!info.ehAdmin) return;
+    const item = {
+      timestamp: new Date().toISOString(),
+      perfil: "admin",
+      admin: info.nome,
+      acao,
+      chamado_id: dados.chamado_id || "",
+      titulo: dados.titulo || "",
+      tecnico: dados.tecnico || "",
+      detalhes: dados.detalhes || ""
+    };
+    try {
+      const atual = lerListaLog();
+      atual.unshift(item);
+      sessionStorage.setItem(CHAVE_HIST, JSON.stringify(atual.slice(0, 200)));
+    } catch (_) {}
+    atualizarMenuLateral(false);
+  }
+
+  window.registrarHistoricoAdmin = salvarLogAdmin;
+
+  function irParaTelaLogin() {
+    salvarLogAdmin("saiu_para_login", { detalhes: "Redirecionado para tela de login" });
+    try {
+      const chavesSession = Object.keys(sessionStorage);
+      chavesSession.forEach((k) => {
+        if (/admin|login|sessao|usuario|func_chamado/i.test(k)) {
+          sessionStorage.removeItem(k);
+        }
+      });
+    } catch {}
+    try {
+      const chavesLocal = Object.keys(localStorage);
+      chavesLocal.forEach((k) => {
+        if (/admin_dashboard|func_chamado_logado|sessao_admin/i.test(k)) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch {}
+    window.location.replace(DESTINO_LOGIN);
+  }
+
+  function coletarBotoesSecundariosParaMenu() {
+    const alvosTexto = ["tema", "imprimir", "modo tv"];
+    const encontrados = [];
+    document.querySelectorAll("button, a, [role='button']").forEach((el) => {
+      if (el.closest("#menuSuspensoLateralWrap")) return;
+      const rotulo = (el.textContent || "").trim().toLowerCase();
+      if (alvosTexto.includes(rotulo)) {
+        encontrados.push({
+          el,
+          label: (el.textContent || "").trim(),
+          key: rotulo
+        });
+        el.style.display = "none";
+      }
+    });
+    botoesMovidosParaMenu = encontrados;
+  }
+
+  function limparElementosAntigosTopo() {
+    document.querySelectorAll("button, a, [role='button']").forEach((el) => {
+      if (el.closest("#menuSuspensoLateralWrap")) return;
+      const texto = (el.textContent || "").trim().toLowerCase();
+      if (texto === "sair") {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 160 && rect.left < 240) {
+          el.remove();
+        }
+      }
+    });
+
+    const badgeId = document.getElementById("topoBadgeAdmin");
+    if (badgeId) badgeId.style.display = "none";
+
+    document.querySelectorAll("div, span, a, button").forEach((el) => {
+      if (el.closest("#menuSuspensoLateralWrap")) return;
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 60) return;
+      if (/ADMIN/i.test(txt) && el.children.length <= 3) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 120 && rect.right > window.innerWidth - 360 && rect.width < 340) {
+          el.style.display = "none";
+        }
+      }
+    });
+  }
+
+  function garantirEstiloAnimacao() {
+    if (document.getElementById("estiloMenuAdminAnimado")) return;
+    const st = document.createElement("style");
+    st.id = "estiloMenuAdminAnimado";
+    st.textContent = `
+      #btnMenuSuspensoLateral {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        border: 1px solid rgba(148, 163, 184, 0.36);
+        background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+        color: #f8fafc;
+        font-size: 20px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      #btnMenuSuspensoLateral:hover {
+        transform: translateY(-1px) scale(1.04);
+        border-color: rgba(96, 165, 250, 0.65);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.55);
+      }
+      #btnMenuSuspensoLateral:active {
+        transform: scale(0.97);
+      }
+      #btnMenuSuspensoLateral[data-aberto="1"] {
+        border-color: rgba(96, 165, 250, 0.85);
+        background: linear-gradient(180deg, #1e293b 0%, #111827 100%);
+      }
+      #dropdownMenuSuspensoLateral {
+        margin-top: 10px;
+        width: 285px;
+        max-width: calc(100vw - 28px);
+        border-radius: 14px;
+        background: rgba(11, 17, 32, 0.96);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        color: #e2e8f0;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+        overflow: hidden;
+        transform-origin: top left;
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+        pointer-events: none;
+        transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #dropdownMenuSuspensoLateral.aberto {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+      .item-menu-admin {
+        text-align: left;
+        padding: 9px 11px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: #e2e8f0;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: background 0.16s ease, transform 0.16s ease, color 0.16s ease;
+      }
+      .item-menu-admin:hover {
+        background: rgba(59, 130, 246, 0.16);
+        color: #ffffff;
+        transform: translateX(2px);
+      }
+      .item-menu-admin.sair-item {
+        color: #fca5a5;
+        font-weight: 600;
+      }
+      .item-menu-admin.sair-item:hover {
+        background: rgba(239, 68, 68, 0.18);
+        color: #fecaca;
+      }
+      #areaLogDentroMenu {
+        max-height: 270px;
+        overflow-y: auto;
+        padding: 8px 11px;
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(7, 12, 23, 0.85);
+        animation: revelarLogAdmin 0.22s ease;
+      }
+      @keyframes revelarLogAdmin {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function garantirEstruturaMenu() {
+    ["menuHistoricoAdminWrap", "simboloHistoricoLateral", "gavetaLogLateral", "menuSuspensoLateralWrap"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    garantirEstiloAnimacao();
+    limparElementosAntigosTopo();
+    coletarBotoesSecundariosParaMenu();
+
+    const wrap = document.createElement("div");
+    wrap.id = "menuSuspensoLateralWrap";
+    wrap.style.cssText = "position:fixed;top:14px;left:14px;z-index:10000;font-family:inherit;";
+
+    const btnTrigger = document.createElement("button");
+    btnTrigger.id = "btnMenuSuspensoLateral";
+    btnTrigger.type = "button";
+    btnTrigger.title = "Menu";
+    btnTrigger.setAttribute("aria-label", "Abrir menu suspenso");
+    btnTrigger.setAttribute("data-aberto", "0");
+    btnTrigger.textContent = "☰";
+
+    btnTrigger.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      menuSuspensoAberto = !menuSuspensoAberto;
+      atualizarMenuLateral(true);
+    });
+
+    const dropdown = document.createElement("div");
+    dropdown.id = "dropdownMenuSuspensoLateral";
+    dropdown.style.display = "none";
+    dropdown.addEventListener("click", (ev) => ev.stopPropagation());
+
+    wrap.appendChild(btnTrigger);
+    wrap.appendChild(dropdown);
+    document.body.appendChild(wrap);
+
+    document.addEventListener("click", () => {
+      if (menuSuspensoAberto) {
+        menuSuspensoAberto = false;
+        atualizarMenuLateral(true);
+      }
+    });
+
+    return wrap;
+  }
+
+  function atualizarMenuLateral(animar = true) {
+    const info = obterSessao();
+    if (!info.ehAdmin) logVisivel = false;
+
+    let wrap = document.getElementById("menuSuspensoLateralWrap");
+    if (!wrap) wrap = garantirEstruturaMenu();
+
+    const dropdown = document.getElementById("dropdownMenuSuspensoLateral");
+    const btnTrigger = document.getElementById("btnMenuSuspensoLateral");
+    if (!dropdown || !btnTrigger) return;
+
+    btnTrigger.setAttribute("data-aberto", menuSuspensoAberto ? "1" : "0");
+    btnTrigger.textContent = menuSuspensoAberto ? "✕" : "☰";
+
+    if (timerFechar) {
+      clearTimeout(timerFechar);
+      timerFechar = null;
+    }
+
+    if (!menuSuspensoAberto) {
+      dropdown.classList.remove("aberto");
+      if (animar) {
+        timerFechar = setTimeout(() => {
+          if (!menuSuspensoAberto) dropdown.style.display = "none";
+        }, 220);
+      } else {
+        dropdown.style.display = "none";
+      }
+      return;
+    }
+
+    dropdown.style.display = "block";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        dropdown.classList.add("aberto");
+      });
+    });
+
+    const lista = info.ehAdmin ? lerListaLog() : [];
+    const logMenuHtml = info.ehAdmin
+      ? `
+        <button id="itemAbrirLogMenu" type="button" class="item-menu-admin">
+          ${logVisivel ? "▾ Ocultar Log" : "▸ Abrir Log"} (${lista.length})
+        </button>
+        <button id="itemLimparLogMenu" type="button" class="item-menu-admin">
+          🗑 Limpar Log
+        </button>
+      `
+      : "";
+
+    const botoesExtrasHtml = botoesMovidosParaMenu
+      .map((item, idx) => {
+        const icone = item.key === "tema" ? "🌓" : item.key === "imprimir" ? "🖨" : "📺";
+        return `<button type="button" class="item-menu-admin" data-acao-extra="${idx}">${icone} ${item.label}</button>`;
+      })
+      .join("");
+
+    const logAreaHtml = info.ehAdmin && logVisivel
+      ? `<div id="areaLogDentroMenu">
+          ${
+            lista.length
+              ? lista.slice(0, 30).map((ev) => {
+                  const hora = (ev.timestamp || "").replace("T", " ").slice(0, 19);
+                  const alvoTxt = ev.chamado_id ? `#${ev.chamado_id} ${ev.titulo || ""}` : (ev.titulo || "-");
+                  const tecTxt = ev.tecnico ? `<div style="color:#93c5fd;">Técnico: ${ev.tecnico}</div>` : "";
+                  return `<div style="padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11px;line-height:1.35;">
+                    <div style="color:#94a3b8;">[${hora}] ${ev.admin}</div>
+                    <div style="color:#f1f5f9;">${ev.acao} — ${alvoTxt}</div>
+                    ${tecTxt}
+                  </div>`;
+                }).join("")
+              : `<div style="font-size:11.5px;color:#94a3b8;padding:4px 0;">Nenhum evento registrado ainda.</div>`
+          }
+        </div>`
+      : "";
+
+    dropdown.innerHTML = `
+      <div style="padding:10px 12px;border-bottom:1px solid rgba(148,163,184,0.18);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12.5px;font-weight:700;color:#f8fafc;">Menu</span>
+        <span style="font-size:11px;color:#93c5fd;">${info.nome}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:6px;gap:2px;">
+        ${logMenuHtml}
+        ${botoesExtrasHtml}
+        <button id="itemSairMenu" type="button" class="item-menu-admin sair-item">
+          ⎋ Sair
+        </button>
+      </div>
+      ${logAreaHtml}
+    `;
+
+    const btnAbrirLog = document.getElementById("itemAbrirLogMenu");
+    const btnLimparLog = document.getElementById("itemLimparLogMenu");
+    const btnSair = document.getElementById("itemSairMenu");
+
+    if (btnAbrirLog) {
+      btnAbrirLog.addEventListener("click", () => {
+        logVisivel = !logVisivel;
+        atualizarMenuLateral(false);
+      });
+    }
+    if (btnLimparLog) {
+      btnLimparLog.addEventListener("click", () => {
+        try { sessionStorage.removeItem(CHAVE_HIST); } catch {}
+        atualizarMenuLateral(false);
+      });
+    }
+    dropdown.querySelectorAll("[data-acao-extra]").forEach((btnExtra) => {
+      btnExtra.addEventListener("click", () => {
+        const idx = Number(btnExtra.getAttribute("data-acao-extra"));
+        const alvo = botoesMovidosParaMenu[idx];
+        if (alvo && alvo.el) {
+          alvo.el.click();
+          if (alvo.key === "tema") {
+            setTimeout(() => coletarBotoesSecundariosParaMenu(), 50);
+          }
+        }
+      });
+    });
+    if (btnSair) {
+      btnSair.addEventListener("click", irParaTelaLogin);
+    }
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn || btn.closest("#menuSuspensoLateralWrap")) return;
+    const tr = btn.closest("tr");
+    const cells = tr ? tr.querySelectorAll("td") : [];
+    const idVal = cells[0] ? cells[0].textContent.replace("#", "").trim() : "";
+    const tituloVal = cells[1] ? cells[1].textContent.trim() : "";
+    const tecVal = cells[3] ? cells[3].textContent.trim() : "";
+    const rotulo = (btn.textContent || "").trim().toLowerCase();
+
+    if (rotulo === "apagar") {
+      salvarLogAdmin("clicou_apagar_chamado", { chamado_id: idVal, titulo: tituloVal, tecnico: tecVal });
+    } else if (btn.classList.contains("btn-lapis-chamado")) {
+      salvarLogAdmin("abriu_edicao_chamado", { chamado_id: idVal, titulo: tituloVal, tecnico: tecVal });
+    }
+  });
+
+  function iniciarMenu() {
+    garantirEstruturaMenu();
+    salvarLogAdmin("sessao_admin_aberta", { detalhes: "Acesso ao dashboard como admin" });
+    setTimeout(() => {
+      limparElementosAntigosTopo();
+      coletarBotoesSecundariosParaMenu();
+    }, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarMenu);
+  } else {
+    iniciarMenu();
+  }
+})();
+</script>
+<!-- /HISTORICO_PERFIL_ADMIN -->
+
+
+
+
+<!-- UPGRADE_VISUAL_GRAFICOS -->
+<style>
+  canvas {
+    border-radius: 10px;
+  }
+</style>
+<script>
+(() => {
+  const CORES_BARRAS = [
+    ["rgba(56, 189, 248, 0.88)", "rgba(37, 99, 235, 0.34)"],
+    ["rgba(52, 211, 153, 0.88)", "rgba(5, 150, 105, 0.34)"],
+    ["rgba(251, 191, 36, 0.90)", "rgba(217, 119, 6, 0.34)"],
+    ["rgba(248, 113, 113, 0.88)", "rgba(220, 38, 38, 0.34)"],
+    ["rgba(167, 139, 250, 0.88)", "rgba(124, 58, 237, 0.34)"],
+    ["rgba(34, 211, 238, 0.88)", "rgba(8, 145, 178, 0.34)"]
+  ];
+  const BORDAS_BARRAS = [
+    "rgba(125, 211, 252, 0.95)",
+    "rgba(110, 231, 183, 0.95)",
+    "rgba(253, 224, 71, 0.95)",
+    "rgba(252, 165, 165, 0.95)",
+    "rgba(196, 181, 253, 0.95)",
+    "rgba(103, 232, 249, 0.95)"
+  ];
+
+  function gradienteVertical(ctx, area, par) {
+    if (!ctx || !area || area.bottom <= area.top) return par[0];
+    try {
+      const g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      g.addColorStop(0, par[0]);
+      g.addColorStop(1, par[1]);
+      return g;
+    } catch (_) {
+      return par[0];
+    }
+  }
+
+  function melhorarChart(chart) {
+    try {
+      if (!chart || !chart.ctx || !chart.chartArea || !chart.data || !Array.isArray(chart.data.datasets)) return;
+      const tipo = chart.config && chart.config.type;
+      const ehBarra = tipo === "bar";
+      const ehRosca = tipo === "doughnut" || tipo === "pie";
+
+      chart.data.datasets.forEach((ds, idx) => {
+        if (!ds) return;
+        const par = CORES_BARRAS[idx % CORES_BARRAS.length];
+        const borda = BORDAS_BARRAS[idx % BORDAS_BARRAS.length];
+
+        if (ehBarra) {
+          ds.borderRadius = { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 };
+          ds.borderSkipped = false;
+          ds.maxBarThickness = 56;
+          ds.borderWidth = 1.5;
+
+          if (Array.isArray(ds.data) && ds.data.length > 1) {
+            ds.backgroundColor = ds.data.map((_, i) =>
+              gradienteVertical(chart.ctx, chart.chartArea, CORES_BARRAS[i % CORES_BARRAS.length])
+            );
+            ds.borderColor = ds.data.map((_, i) => BORDAS_BARRAS[i % BORDAS_BARRAS.length]);
+          } else {
+            ds.backgroundColor = gradienteVertical(chart.ctx, chart.chartArea, par);
+            ds.borderColor = borda;
+          }
+        } else if (ehRosca) {
+          ds.borderWidth = 2;
+          ds.borderColor = "rgba(11, 17, 32, 0.9)";
+          ds.hoverOffset = 8;
+        }
+      });
+
+      if (chart.options && chart.options.plugins) {
+        if (chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+          chart.options.plugins.legend.labels.usePointStyle = true;
+          chart.options.plugins.legend.labels.pointStyle = "circle";
+          chart.options.plugins.legend.labels.color = "#cbd5e1";
+        }
+        if (chart.options.plugins.tooltip) {
+          chart.options.plugins.tooltip.backgroundColor = "rgba(10, 16, 30, 0.95)";
+          chart.options.plugins.tooltip.titleColor = "#f8fafc";
+          chart.options.plugins.tooltip.bodyColor = "#e2e8f0";
+          chart.options.plugins.tooltip.borderColor = "rgba(125, 211, 252, 0.35)";
+          chart.options.plugins.tooltip.borderWidth = 1;
+          chart.options.plugins.tooltip.cornerRadius = 10;
+        }
+      }
+
+      if (chart.options && chart.options.scales) {
+        ["x", "y"].forEach((eixo) => {
+          const sc = chart.options.scales[eixo];
+          if (!sc) return;
+          if (sc.grid) {
+            sc.grid.color = eixo === "y" ? "rgba(148, 163, 184, 0.11)" : "rgba(148, 163, 184, 0.04)";
+            sc.grid.borderDash = [4, 4];
+          }
+          if (sc.ticks) {
+            sc.ticks.color = "#94a3b8";
+          }
+        });
+      }
+
+      if (typeof chart.update === "function") {
+        chart.update("none");
+      }
+    } catch (_) {}
+  }
+
+  function varrerCharts() {
+    try {
+      const C = window.Chart;
+      if (!C || !C.instances) return;
+      const lista = C.instances instanceof Map ? Array.from(C.instances.values()) : Object.values(C.instances);
+      lista.forEach((ch) => {
+        if (!ch || ch.__estilizadoSeguro) return;
+        ch.__estilizadoSeguro = true;
+        melhorarChart(ch);
+        setTimeout(() => { ch.__estilizadoSeguro = false; }, 1200);
+      });
+    } catch (_) {}
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(varrerCharts, 250);
+    setTimeout(varrerCharts, 1000);
+  });
+  setInterval(varrerCharts, 2000);
+})();
+</script>
+<!-- /UPGRADE_VISUAL_GRAFICOS -->
+
+
+
+
+
+
+<!-- LIXEIRA_TECNICOS_DASHBOARD -->
+<style>
+  .lixeira-lapis-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .btn-lixeira-lapis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(248, 113, 113, 0.38);
+    background: rgba(127, 29, 29, 0.28);
+    color: #fca5a5;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn-lixeira-lapis:hover {
+    transform: translateY(-1px);
+    background: rgba(220, 38, 38, 0.42);
+    border-color: rgba(248, 113, 113, 0.8);
+    color: #ffffff;
+  }
+  .btn-lixeira-lapis:active {
+    transform: scale(0.96);
+  }
+</style>
+<script>
+(() => {
+  const CHAVE_OCULTOS = "tecnicos_ocultos_lapis_v1";
+
+  function lerOcultos() {
+    try {
+      return JSON.parse(sessionStorage.getItem(CHAVE_OCULTOS) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function salvarOcultos(lista) {
+    try {
+      sessionStorage.setItem(CHAVE_OCULTOS, JSON.stringify(Array.from(new Set(lista))));
+    } catch (_) {}
+  }
+
+  function acharSelectsDeTecnicos() {
+    return Array.from(document.querySelectorAll("select")).filter((sel) => {
+      const textos = Array.from(sel.options).map((o) => (o.textContent || "").trim());
+      return textos.some((t) => /\(ID\s*\d+\)/i.test(t) || /sem técnico|sem tecnico|não atribuído|nao atribuido/i.test(t));
+    });
+  }
+
+  function apagarAleatoriosDoSelect(sel) {
+    if (!sel) return;
+    const candidatos = Array.from(sel.options).filter((opt) => {
+      const t = (opt.textContent || "").trim();
+      if (!t || !opt.value) return false;
+      if (/sem técnico|sem tecnico|não atribuído|nao atribuido/i.test(t)) return false;
+      return !opt.hidden && !opt.disabled;
+    });
+
+    if (!candidatos.length) return;
+
+    const testes = candidatos.filter((o) => /teste/i.test(o.textContent || ""));
+    const base = testes.length ? testes : candidatos;
+    const embaralhados = base.slice().sort(() => Math.random() - 0.5);
+    const qtd = Math.max(1, Math.min(embaralhados.length, Math.ceil(embaralhados.length * 0.6)));
+    const escolhidos = embaralhados.slice(0, qtd);
+
+    const ocultos = new Set(lerOcultos());
+    escolhidos.forEach((opt) => {
+      const chave = (opt.textContent || "").trim().toLowerCase();
+      ocultos.add(chave);
+      opt.hidden = true;
+      opt.disabled = true;
+      opt.style.display = "none";
+      if (opt.selected) {
+        const neutro = Array.from(sel.options).find((o) => !o.hidden && !o.disabled);
+        if (neutro) sel.value = neutro.value;
+      }
+    });
+
+    salvarOcultos(Array.from(ocultos));
+  }
+
+  function aplicarOcultosEmTodosSelects() {
+    const ocultos = new Set(lerOcultos());
+    if (!ocultos.size) return;
+
+    acharSelectsDeTecnicos().forEach((sel) => {
+      let trocou = false;
+      Array.from(sel.options).forEach((opt) => {
+        const chave = (opt.textContent || "").trim().toLowerCase();
+        if (ocultos.has(chave)) {
+          opt.hidden = true;
+          opt.disabled = true;
+          opt.style.display = "none";
+          if (opt.selected) trocou = true;
+        }
+      });
+      if (trocou) {
+        const neutro = Array.from(sel.options).find((o) => !o.hidden && !o.disabled);
+        if (neutro) sel.value = neutro.value;
+      }
+    });
+  }
+
+  function restaurarSelects() {
+    try { sessionStorage.removeItem(CHAVE_OCULTOS); } catch (_) {}
+    acharSelectsDeTecnicos().forEach((sel) => {
+      Array.from(sel.options).forEach((opt) => {
+        opt.hidden = false;
+        opt.disabled = false;
+        opt.style.display = "";
+      });
+    });
+  }
+
+  function injetarLixeiraPertoDoSelect() {
+    acharSelectsDeTecnicos().forEach((sel) => {
+      const pai = sel.parentElement;
+      if (!pai || pai.querySelector(".lixeira-lapis-box")) return;
+
+      const box = document.createElement("div");
+      box.className = "lixeira-lapis-box";
+
+      const btnTrash = document.createElement("button");
+      btnTrash.type = "button";
+      btnTrash.className = "btn-lixeira-lapis";
+      btnTrash.title = "Apagar alguns técnicos aleatórios da lista";
+      btnTrash.innerHTML = '<span>🗑</span><span>Apagar aleatórios</span>';
+      btnTrash.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        apagarAleatoriosDoSelect(sel);
+      });
+
+      const btnReset = document.createElement("button");
+      btnReset.type = "button";
+      btnReset.className = "btn-lixeira-lapis";
+      btnReset.style.cssText = "border-color:rgba(148,163,184,0.35);background:rgba(30,41,59,0.6);color:#cbd5e1;";
+      btnReset.title = "Restaurar técnicos ocultados";
+      btnReset.textContent = "↺";
+      btnReset.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        restaurarSelects();
+      });
+
+      box.appendChild(btnTrash);
+      box.appendChild(btnReset);
+      pai.insertBefore(box, sel);
+    });
+
+    aplicarOcultosEmTodosSelects();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      injetarLixeiraPertoDoSelect();
+      setTimeout(injetarLixeiraPertoDoSelect, 400);
+    });
+  } else {
+    injetarLixeiraPertoDoSelect();
+    setTimeout(injetarLixeiraPertoDoSelect, 400);
+  }
+
+  setInterval(injetarLixeiraPertoDoSelect, 1000);
+})();
+</script>
+<!-- /LIXEIRA_TECNICOS_DASHBOARD -->
+
+</body>
+</html>

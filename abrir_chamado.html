@@ -652,5 +652,722 @@
 })();
 </script>
 
+
+
+
+
+
+<!-- LOGIN_VISUAL_PRO -->
+<style>
+  #canvasEfeitoLogin {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  body.login-pro-ativo #canvasEfeitoLogin {
+    opacity: 1;
+  }
+
+  body.login-pro-ativo::before {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.24), transparent 40%),
+      radial-gradient(circle at 82% 28%, rgba(99, 102, 241, 0.24), transparent 42%),
+      radial-gradient(circle at 55% 82%, rgba(16, 185, 129, 0.18), transparent 45%);
+    filter: blur(36px);
+    animation: auroraLoginPro 12s ease-in-out infinite alternate;
+  }
+
+  body.login-pro-ativo::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88) 35%, transparent 95%);
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88) 35%, transparent 95%);
+  }
+
+  /* Nunca apaga nem bloqueia o resto da página: apenas deixa o modal de login em destaque */
+  #telaLogin:not(.hidden),
+  .login-box:not(.hidden) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 50 !important;
+    width: min(560px, calc(100vw - 36px)) !important;
+    max-width: min(560px, calc(100vw - 36px)) !important;
+    padding: 34px 36px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(155deg, rgba(17, 26, 46, 0.94) 0%, rgba(10, 16, 30, 0.97) 100%) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    border: 1px solid rgba(125, 211, 252, 0.26) !important;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+      0 0 48px rgba(59, 130, 246, 0.18) !important;
+    animation: surgimentoLoginPro 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+
+  #telaLogin:not(.hidden) h2,
+  #telaLogin:not(.hidden) h3,
+  .login-box:not(.hidden) h2,
+  .login-box:not(.hidden) h3 {
+    font-size: 1.55rem !important;
+    letter-spacing: -0.02em !important;
+    background: linear-gradient(90deg, #f8fafc 0%, #93c5fd 55%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    margin-bottom: 8px !important;
+  }
+
+  #telaLogin:not(.hidden) input,
+  .login-box:not(.hidden) input {
+    padding: 13px 15px !important;
+    border-radius: 12px !important;
+    font-size: 0.96rem !important;
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    color: #f8fafc !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease !important;
+  }
+
+  #telaLogin:not(.hidden) input:focus,
+  .login-box:not(.hidden) input:focus {
+    outline: none !important;
+    border-color: #60a5fa !important;
+    background: rgba(15, 23, 42, 0.98) !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22), 0 8px 20px rgba(0, 0, 0, 0.3) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  #telaLogin:not(.hidden) button,
+  .login-box:not(.hidden) button {
+    padding: 12px 24px !important;
+    border-radius: 12px !important;
+    font-size: 0.98rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #06b6d4 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(191, 219, 254, 0.3) !important;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42) !important;
+    cursor: pointer !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease !important;
+  }
+
+  #telaLogin:not(.hidden) button:hover,
+  .login-box:not(.hidden) button:hover {
+    transform: translateY(-2px) scale(1.02) !important;
+    filter: brightness(1.08) !important;
+    box-shadow: 0 14px 32px rgba(59, 130, 246, 0.55) !important;
+  }
+
+  #telaLogin:not(.hidden) button:active,
+  .login-box:not(.hidden) button:active {
+    transform: translateY(0) scale(0.98) !important;
+  }
+
+  @keyframes surgimentoLoginPro {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + 22px)) scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @keyframes auroraLoginPro {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    100% {
+      transform: scale(1.09) rotate(2.5deg);
+    }
+  }
+</style>
+<canvas id="canvasEfeitoLogin"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("canvasEfeitoLogin");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  let particulas = [];
+  let mouse = { x: null, y: null, raio: 135 };
+  let animId = null;
+
+  function loginEstaVisivel() {
+    const tela = document.getElementById("telaLogin");
+    if (!tela || tela.classList.contains("hidden")) return false;
+    const est = window.getComputedStyle(tela);
+    return est.display !== "none" && est.visibility !== "hidden" && Number(est.opacity) > 0;
+  }
+
+  function ajustarCanvas() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function criarParticulas() {
+    const qtd = Math.min(68, Math.max(28, Math.floor((window.innerWidth * window.innerHeight) / 26000)));
+    particulas = Array.from({ length: qtd }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: (Math.random() - 0.5) * 0.55,
+      r: 1.5 + Math.random() * 2.2,
+      cor: Math.random() > 0.5 ? "rgba(96, 165, 250, 0.72)" : "rgba(52, 211, 153, 0.65)"
+    }));
+  }
+
+  function desenharFrame() {
+    if (!ctx || !canvas) return;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (let i = 0; i < particulas.length; i++) {
+      const p1 = particulas[i];
+      p1.x += p1.vx;
+      p1.y += p1.vy;
+
+      if (p1.x < -10) p1.x = window.innerWidth + 10;
+      if (p1.x > window.innerWidth + 10) p1.x = -10;
+      if (p1.y < -10) p1.y = window.innerHeight + 10;
+      if (p1.y > window.innerHeight + 10) p1.y = -10;
+
+      if (mouse.x !== null && mouse.y !== null) {
+        const dxm = p1.x - mouse.x;
+        const dym = p1.y - mouse.y;
+        const distm = Math.hypot(dxm, dym);
+        if (distm < mouse.raio && distm > 0) {
+          p1.x += (dxm / distm) * 0.7;
+          p1.y += (dym / distm) * 0.7;
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(p1.x, p1.y, p1.r, 0, Math.PI * 2);
+      ctx.fillStyle = p1.cor;
+      ctx.fill();
+
+      for (let j = i + 1; j < particulas.length; j++) {
+        const p2 = particulas[j];
+        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        if (dist < 125) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 125) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    if (loginEstaVisivel()) {
+      animId = requestAnimationFrame(desenharFrame);
+    } else {
+      animId = null;
+    }
+  }
+
+  function sincronizar() {
+    const ativo = loginEstaVisivel();
+    document.body.classList.toggle("login-pro-ativo", ativo);
+    if (ativo && !animId) {
+      ajustarCanvas();
+      if (!particulas.length) criarParticulas();
+      animId = requestAnimationFrame(desenharFrame);
+    } else if (!ativo && animId) {
+      cancelAnimationFrame(animId);
+      animId = null;
+      if (ctx && canvas) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    ajustarCanvas();
+    criarParticulas();
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+
+  window.addEventListener("mouseleave", () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", sincronizar);
+  } else {
+    sincronizar();
+  }
+
+  const obs = new MutationObserver(sincronizar);
+  obs.observe(document.documentElement, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ["class", "style"]
+  });
+  setInterval(sincronizar, 350);
+})();
+</script>
+<!-- /LOGIN_VISUAL_PRO -->
+
+
+<!-- OCULTAR_TEXTO_SUBTITULO_ABRIR_CHAMADO -->
+<script>
+(() => {
+  const alvoTexto = "preencha os dados para enviar seu chamado pela web";
+  function esconderFrase() {
+    document.querySelectorAll("p, span, div, small, label").forEach((el) => {
+      if (el.children.length > 0) return;
+      const limpa = (el.textContent || "").trim().toLowerCase().replace(/\.+$/, "");
+      if (limpa === alvoTexto) {
+        el.style.display = "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", esconderFrase);
+  } else {
+    esconderFrase();
+  }
+  setTimeout(esconderFrase, 300);
+})();
+</script>
+<!-- /OCULTAR_TEXTO_SUBTITULO_ABRIR_CHAMADO -->
+
+
+<!-- OCULTAR_TITULO_ABRIR_CHAMADO -->
+<script>
+(() => {
+  function esconderTituloAbrirChamado() {
+    document.querySelectorAll("h1, h2, h3, header, div, span").forEach((el) => {
+      if (el.closest("#telaLogin") || el.closest(".login-box")) return;
+      if (el.children.length > 1) return;
+      const texto = (el.textContent || "").trim().toLowerCase();
+      if (texto === "abrir chamado") {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 220) {
+          el.style.display = "none";
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", esconderTituloAbrirChamado);
+  } else {
+    esconderTituloAbrirChamado();
+  }
+  setTimeout(esconderTituloAbrirChamado, 250);
+})();
+</script>
+<!-- /OCULTAR_TITULO_ABRIR_CHAMADO -->
+
+
+<!-- FUNDO_AMBIENTE_CHAMADOS -->
+<style>
+  #canvasFundoChamados {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  body.fundo-chamados-ativo::before {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 24%, rgba(56, 189, 248, 0.19), transparent 42%),
+      radial-gradient(circle at 82% 28%, rgba(99, 102, 241, 0.20), transparent 44%),
+      radial-gradient(circle at 55% 82%, rgba(16, 185, 129, 0.15), transparent 46%);
+    filter: blur(38px);
+    animation: auroraFundoChamados 13s ease-in-out infinite alternate;
+  }
+
+  body.fundo-chamados-ativo::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 38%, transparent 96%);
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 38%, transparent 96%);
+  }
+
+  body.fundo-chamados-ativo > *:not(script):not(style):not(#canvasFundoChamados):not(#canvasEfeitoLogin) {
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes auroraFundoChamados {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    100% {
+      transform: scale(1.08) rotate(2deg);
+    }
+  }
+</style>
+<canvas id="canvasFundoChamados"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("canvasFundoChamados");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  let particulas = [];
+  let mouse = { x: null, y: null, raio: 130 };
+  let animId = null;
+
+  function ajustar() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function gerarParticulas() {
+    const qtd = Math.min(62, Math.max(24, Math.floor((window.innerWidth * window.innerHeight) / 28000)));
+    particulas = Array.from({ length: qtd }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: 1.4 + Math.random() * 2.0,
+      cor: Math.random() > 0.5 ? "rgba(96, 165, 250, 0.62)" : "rgba(52, 211, 153, 0.56)"
+    }));
+  }
+
+  function frame() {
+    if (!ctx || !canvas) return;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (let i = 0; i < particulas.length; i++) {
+      const a = particulas[i];
+      a.x += a.vx;
+      a.y += a.vy;
+
+      if (a.x < -10) a.x = window.innerWidth + 10;
+      if (a.x > window.innerWidth + 10) a.x = -10;
+      if (a.y < -10) a.y = window.innerHeight + 10;
+      if (a.y > window.innerHeight + 10) a.y = -10;
+
+      if (mouse.x !== null && mouse.y !== null) {
+        const dx = a.x - mouse.x;
+        const dy = a.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < mouse.raio && dist > 0) {
+          a.x += (dx / dist) * 0.65;
+          a.y += (dy / dist) * 0.65;
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fillStyle = a.cor;
+      ctx.fill();
+
+      for (let j = i + 1; j < particulas.length; j++) {
+        const b = particulas[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - d / 120) * 0.13})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    animId = requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", () => {
+    ajustar();
+    gerarParticulas();
+  });
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  window.addEventListener("mouseleave", () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  function iniciar() {
+    document.body.classList.add("fundo-chamados-ativo");
+    ajustar();
+    gerarParticulas();
+    if (!animId) animId = requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+})();
+</script>
+<!-- /FUNDO_AMBIENTE_CHAMADOS -->
+
+
+
+
+
+
+<!-- USUARIO_COMUM_1234 -->
+<style>
+  [class*="eye"] svg,
+  [class*="toggle-pass"] svg,
+  [class*="togglePass"] svg,
+  [id*="eye"] svg,
+  [id*="togglePass"] svg,
+  button[aria-label*="senha" i] svg,
+  button[aria-label*="password" i] svg,
+  button[title*="senha" i] svg,
+  button[title*="password" i] svg,
+  .olho-senha-branco svg,
+  .olho-senha-branco path,
+  .olho-senha-branco circle,
+  .olho-senha-branco ellipse {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+  [class*="eye"],
+  [class*="toggle-pass"],
+  [class*="togglePass"],
+  [id*="eye"],
+  [id*="togglePass"],
+  button[aria-label*="senha" i],
+  button[aria-label*="password" i],
+  button[title*="senha" i],
+  button[title*="password" i],
+  .olho-senha-branco {
+    color: #ffffff !important;
+  }
+</style>
+<script>
+(() => {
+  if (window.__usuarioComum1234Pronto) return;
+  window.__usuarioComum1234Pronto = true;
+
+  const USUARIO_COMUM = {
+    usuario: "funcionario.comum",
+    nome: "Funcionário Comum",
+    senha: "1234",
+    perfil: "comum",
+    role: "comum",
+    admin: false
+  };
+
+  function pintarOlhoSenhaBranco() {
+    try {
+      const inputsSenha = Array.from(document.querySelectorAll("input[type='password'], input[name*='senha' i], input[id*='senha' i], input[placeholder*='senha' i]"));
+      inputsSenha.forEach((inp) => {
+        const pai = inp.parentElement;
+        if (!pai) return;
+        pai.querySelectorAll("button, span, i, svg, a").forEach((el) => {
+          if (el === inp) return;
+          const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          if (rect && rect.width > 0 && rect.width <= 64 && rect.height <= 64) {
+            el.classList.add("olho-senha-branco");
+            el.style.color = "#ffffff";
+            if (el.tagName === "SVG") el.style.stroke = "#ffffff";
+          }
+        });
+      });
+    } catch (_) {}
+  }
+
+  function ehCredencialComumValida(userVal, passVal) {
+    const u = String(userVal || "").trim().toLowerCase();
+    const s = String(passVal || "").trim();
+    if (s !== "1234") return false;
+    return ["funcionario.comum", "funcionário comum", "funcionario comum", "funcionario", "funcionário", "comum", "user", "usuario", "usuário"].includes(u);
+  }
+
+  function irParaDashboardComum() {
+    try {
+      sessionStorage.removeItem("admin");
+      sessionStorage.removeItem("isAdmin");
+      sessionStorage.setItem("usuario_logado", JSON.stringify(USUARIO_COMUM));
+      sessionStorage.setItem("funcionario_logado", JSON.stringify(USUARIO_COMUM));
+      sessionStorage.setItem("sessao_funcionario_comum", JSON.stringify(USUARIO_COMUM));
+      sessionStorage.setItem("perfil_acesso", "comum");
+      sessionStorage.setItem("autenticado", "true");
+      localStorage.setItem("usuario_comum_teste", JSON.stringify(USUARIO_COMUM));
+    } catch (_) {}
+
+    const urlAtual = new URL(window.location.href);
+    urlAtual.pathname = urlAtual.pathname.replace(/[^/]*$/, "dashboard.html");
+    urlAtual.search = "";
+    urlAtual.hash = "";
+    window.location.assign(urlAtual.toString());
+  }
+
+  function interceptarLoginComum(e) {
+    const origem = e.target;
+    const container = (origem && origem.closest) ? (origem.closest("form") || origem.closest("div") || document) : document;
+    const inputs = Array.from(container.querySelectorAll("input"));
+    if (inputs.length < 2) return;
+
+    const passInput = inputs.find((i) => i.type === "password" || /senha|codigo|código|pass/i.test(i.name || i.id || i.placeholder || "")) || inputs[1];
+    const userInput = inputs.find((i) => i !== passInput) || inputs[0];
+
+    if (ehCredencialComumValida(userInput && userInput.value, passInput && passInput.value)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      irParaDashboardComum();
+    }
+  }
+
+  document.addEventListener("submit", interceptarLoginComum, true);
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("button, input[type='submit']") : null;
+    if (!btn) return;
+    const rotulo = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+    if (/entrar|acessar|login|continuar/.test(rotulo)) {
+      interceptarLoginComum(e);
+    }
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", () => {
+    pintarOlhoSenhaBranco();
+    setTimeout(pintarOlhoSenhaBranco, 400);
+  });
+  setInterval(pintarOlhoSenhaBranco, 1500);
+})();
+</script>
+<!-- /USUARIO_COMUM_1234 -->
+
+
+
+
+
+
+
+
+<!-- OLHO_SENHA_BRANCO_FIX -->
+<style>
+  .olho-senha-branco-final,
+  .olho-senha-branco-final *,
+  .olho-senha-branco-final::before,
+  .olho-senha-branco-final::after {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+  .olho-senha-branco-final svg path,
+  .olho-senha-branco-final svg circle,
+  .olho-senha-branco-final svg ellipse,
+  .olho-senha-branco-final svg rect,
+  .olho-senha-branco-final svg line,
+  .olho-senha-branco-final svg polygon {
+    stroke: #ffffff !important;
+  }
+  .olho-senha-branco-final svg path[fill]:not([fill="none"]),
+  .olho-senha-branco-final svg circle[fill]:not([fill="none"]),
+  .olho-senha-branco-final svg ellipse[fill]:not([fill="none"]) {
+    fill: #ffffff !important;
+  }
+  .olho-senha-branco-final img {
+    filter: brightness(0) invert(1) !important;
+  }
+</style>
+<script>
+(() => {
+  if (window.__olhoSenhaBrancoFixPronto) return;
+  window.__olhoSenhaBrancoFixPronto = true;
+
+  function aplicarBrancoOlho() {
+    try {
+      const inputsSenha = Array.from(document.querySelectorAll("input")).filter((inp) => {
+        const meta = `${inp.type || ""} ${inp.id || ""} ${inp.name || ""} ${inp.placeholder || ""} ${inp.className || ""}`.toLowerCase();
+        return inp.type === "password" || /senha|password|pass/.test(meta);
+      });
+
+      inputsSenha.forEach((inp) => {
+        const rInp = inp.getBoundingClientRect ? inp.getBoundingClientRect() : null;
+        if (!rInp || rInp.width === 0) return;
+
+        // Qualquer elemento na mesma linha horizontal e até 120px à direita/dentro do campo de senha
+        const raiz = inp.closest("form") || inp.parentElement?.parentElement || inp.parentElement || document.body;
+        raiz.querySelectorAll("button, span, a, i, svg, img, canvas, div").forEach((el) => {
+          if (el === inp || el.contains(inp)) return;
+          const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          if (!r || r.width === 0 || r.height === 0) return;
+
+          const mesmaAltura = r.top >= rInp.top - 24 && r.bottom <= rInp.bottom + 24;
+          const naDireita = r.right >= rInp.right - 120 && r.left <= rInp.right + 40;
+          const tamanhoIcone = r.width <= 96 && r.height <= 96;
+
+          if (mesmaAltura && naDireita && tamanhoIcone) {
+            const alvo = el.closest("button, a, span, i, svg, img, canvas") || el;
+            alvo.classList.add("olho-senha-branco-final");
+            alvo.style.setProperty("color", "#ffffff", "important");
+            if (alvo.tagName === "SVG") {
+              alvo.style.setProperty("stroke", "#ffffff", "important");
+            }
+            if (alvo.tagName === "IMG" || alvo.tagName === "CANVAS") {
+              alvo.style.setProperty("filter", "brightness(0) invert(1)", "important");
+            }
+          }
+        });
+      });
+    } catch (_) {}
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    aplicarBrancoOlho();
+    setTimeout(aplicarBrancoOlho, 250);
+    setTimeout(aplicarBrancoOlho, 800);
+    setTimeout(aplicarBrancoOlho, 2000);
+  });
+  new MutationObserver(aplicarBrancoOlho).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["type", "class", "style"]
+  });
+})();
+</script>
+<!-- /OLHO_SENHA_BRANCO_FIX -->
+
 </body>
 </html>
