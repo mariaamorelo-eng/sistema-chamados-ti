@@ -66,7 +66,7 @@ curl -s -X PATCH "$BASE_URL/chamados/1/status" \
   -H "Content-Type: application/json" \
   -d '{"status": "EM_ANDAMENTO"}' | jq .
 
-<<<<<<< HEAD
+
 echo ""
 echo "--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---"
 # [ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)
@@ -76,7 +76,7 @@ echo ""
 echo -e "\n--- [10/12] GET /chamados/99 (Teste de Recurso Inexistente - Status 404 Not Found) ---"
 # [ERRO] Consulta ID 99 com -i para verificar a resposta de recurso inexistente (404)
 curl -s -i -X GET "$BASE_URL/chamados/99"
->>>>>>> b976f13b3bbb17410f0d7885af48e0b173018581
+
 
 echo ""
 echo "--- [11/12] GET /chamados (Listar todos os chamados atualizados) ---"

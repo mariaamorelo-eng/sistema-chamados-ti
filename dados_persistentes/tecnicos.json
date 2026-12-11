@@ -1,12 +1,32 @@
 [
   {
     "id": 1,
-    "nome": "Carlos Silva",
-    "especialidade": "Redes"
+    "nome": "Carlos Silva Santos",
+    "especialidade": "Seguranca da Informacao"
   },
   {
     "id": 2,
     "nome": "Ana Souza",
-    "especialidade": "Sistemas"
+    "especialidade": "DevOps"
+  },
+  {
+    "id": 3,
+    "nome": "Maria Eduarda Morelo Dias",
+    "especialidade": "Front-END"
+  },
+  {
+    "id": 4,
+    "nome": "Felipe Pereira Limeira de Souza",
+    "especialidade": "Banco de dados"
+  },
+  {
+    "id": 6,
+    "nome": "Mariana Lima",
+    "especialidade": "Hardware"
+  },
+  {
+    "id": 9,
+    "nome": "Rafael Lima",
+    "especialidade": "Redes"
   }
 ]

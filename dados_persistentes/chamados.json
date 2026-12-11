@@ -3,7 +3,7 @@
     "id": 1,
     "titulo": "Sem acesso a internet",
     "descricao": "PC do setor financeiro sem rede",
-    "status": "ABERTO",
+    "status": "EM_ANDAMENTO",
     "tecnicoId": 1
   },
   {
@@ -17,8 +17,8 @@
     "id": 3,
     "titulo": "Sem acesso a internet",
     "descricao": "PC do setor financeiro sem rede",
-    "status": "ABERTO",
-    "tecnicoId": 1
+    "status": "AGUARDANDO",
+    "tecnicoId": 4
   },
   {
     "id": 4,
@@ -31,8 +31,8 @@
     "id": 5,
     "titulo": "Troca de monitor",
     "descricao": "Tela piscando no setor comercial",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 4
   },
   {
     "id": 6,
@@ -45,8 +45,8 @@
     "id": 7,
     "titulo": "Bloqueio de conta AD",
     "descricao": "Usuário bloqueado após tentativas de senha",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "AGUARDANDO",
+    "tecnicoId": 3
   },
   {
     "id": 8,
@@ -73,8 +73,8 @@
     "id": 11,
     "titulo": "Câmera IP offline",
     "descricao": "Câmera do estacionamento sem sinal de vídeo",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 3
   },
   {
     "id": 12,
@@ -87,15 +87,15 @@
     "id": 13,
     "titulo": "Permissão em pasta de rede",
     "descricao": "Acesso negado à pasta compartilhada de projetos",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 4
   },
   {
     "id": 14,
     "titulo": "Atualização de certificado digital",
     "descricao": "Certificado A1 expirando na emissão de notas",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 3
   },
   {
     "id": 15,
@@ -108,8 +108,8 @@
     "id": 16,
     "titulo": "Mouse sem fio sem resposta",
     "descricao": "Troca de receptor/pilha em estação de trabalho",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 3
   },
   {
     "id": 17,
@@ -129,8 +129,8 @@
     "id": 19,
     "titulo": "Scanner de rede não digitaliza",
     "descricao": "Equipamento multifuncional não envia para pasta",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 4
   },
   {
     "id": 20,
@@ -143,15 +143,15 @@
     "id": 21,
     "titulo": "Solicitação de segundo monitor",
     "descricao": "Adição de monitor auxiliar para análise de dados",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "EM_ANDAMENTO",
+    "tecnicoId": 2
   },
   {
     "id": 22,
     "titulo": "Bloqueio de porta USB",
     "descricao": "Liberar porta USB para pendrive criptografado",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "AGUARDANDO",
+    "tecnicoId": 1
   },
   {
     "id": 23,
@@ -171,15 +171,15 @@
     "id": 25,
     "titulo": "Reinstalação de driver de áudio",
     "descricao": "Sem som em notebook de videoconferência",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "AGUARDANDO",
+    "tecnicoId": 3
   },
   {
     "id": 26,
     "titulo": "Ajuste de fuso horário em servidor",
     "descricao": "Horário divergente em logs de aplicação",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 3
   },
   {
     "id": 27,
@@ -192,8 +192,8 @@
     "id": 28,
     "titulo": "Limpeza de cache do navegador",
     "descricao": "Sistema web apresentando layout antigo",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "CONCLUIDO",
+    "tecnicoId": 3
   },
   {
     "id": 29,
@@ -206,8 +206,8 @@
     "id": 30,
     "titulo": "Criação de grupo de distribuição",
     "descricao": "Novo grupo de e-mail para equipe de projetos",
-    "status": "ABERTO",
-    "tecnicoId": null
+    "status": "RESOLVIDO",
+    "tecnicoId": 3
   },
   {
     "id": 31,
@@ -222,5 +222,26 @@
     "descricao": "Microcomputador não liga na contabilidade",
     "status": "ABERTO",
     "tecnicoId": null
+  },
+  {
+    "id": 33,
+    "titulo": "CPU queimada",
+    "descricao": "[Solicitante: Maria Eduarda — TI] [Prioridade: Crítica] CPU do computador da recepção queimou",
+    "status": "AGUARDANDO",
+    "tecnicoId": 4
+  },
+  {
+    "id": 34,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
+  },
+  {
+    "id": 35,
+    "titulo": "Troca de monitor",
+    "descricao": "Tela piscando no setor comercial",
+    "status": "ABERTO",
+    "tecnicoId": 3
   }
 ]

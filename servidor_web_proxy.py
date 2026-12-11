@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 import http.server
 import json
@@ -53,6 +54,8 @@ class DashboardProxyHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(resp_bytes)
+                if method in ("POST", "PUT", "PATCH", "DELETE") and 200 <= resp.status < 300:
+                    _sync_sqlite_bg()
         except urllib.error.HTTPError as err:
             err_bytes = err.read()
             self.send_response(err.code)
@@ -65,6 +68,32 @@ class DashboardProxyHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         
+
+
+        if self.path.startswith("/__save"):
+            import subprocess
+            res = subprocess.run(
+                ["python3", str(Path(__file__).resolve().parent / "persistir_dados.py"), "save"],
+                capture_output=True, text=True, timeout=10
+            )
+            ok = (res.returncode == 0)
+            self._send_json(200 if ok else 500, {
+                "saved": ok,
+                "output": (res.stdout or res.stderr).strip()
+            })
+            return
+        if self.path.startswith("/__health"):
+            ok = self._check_api_health()
+            self._send_json(200 if ok else 503, {"api_online": ok, "api_porta": 1025, "proxy_porta": PORT})
+            return
+        if self.path.startswith("/api/"):
+            self._proxy("GET")
+            return
+        if self.path == "/":
+            self.path = "/dashboard.html"
+        super().do_GET()
+
+    def do_POST(self):
         if self.path.startswith("/__delete"):
             import json
             length = int(self.headers.get("Content-Length", "0") or "0")
@@ -73,6 +102,13 @@ class DashboardProxyHandler(http.server.SimpleHTTPRequestHandler):
                 payload = json.loads(raw)
             except Exception:
                 payload = {}
+
+            role_hdr = (self.headers.get("X-User-Role") or "").strip().lower()
+            role_body = str(payload.get("role") or payload.get("perfil") or "").strip().lower()
+            is_admin = (role_hdr == "admin") or (role_body == "admin") or ("admin=1" in self.path)
+            if not is_admin:
+                self._send_json(403, {"erro": "Acesso negado: apenas admin pode excluir chamados"})
+                return
 
             base_dir = Path(__file__).resolve().parent / "dados_persistentes"
             base_dir.mkdir(parents=True, exist_ok=True)
@@ -119,50 +155,34 @@ class DashboardProxyHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {"deleted": True, "removed_from_disk": removidos, "id": target_id})
             return
 
-        if self.path.startswith("/__save"):
-            import subprocess
-            res = subprocess.run(
-                ["python3", str(Path(__file__).resolve().parent / "persistir_dados.py"), "save"],
-                capture_output=True, text=True, timeout=10
-            )
-            ok = (res.returncode == 0)
-            self._send_json(200 if ok else 500, {
-                "saved": ok,
-                "output": (res.stdout or res.stderr).strip()
-            })
-            return
-        if self.path.startswith("/__health"):
-            ok = self._check_api_health()
-            self._send_json(200 if ok else 503, {"api_online": ok, "api_porta": 1025, "proxy_porta": PORT})
-            return
-        if self.path.startswith("/api/"):
-            self._proxy("GET")
-            return
-        if self.path == "/":
-            self.path = "/dashboard.html"
-        super().do_GET()
-
-    def do_POST(self):
         if self.path.startswith("/api/"):
             self._proxy("POST")
+            _sync_sqlite_bg()
+            _sync_sqlite_bg()
             return
         self._send_json(404, {"erro": "Rota não encontrada"})
 
     def do_PUT(self):
         if self.path.startswith("/api/"):
             self._proxy("PUT")
+            _sync_sqlite_bg()
+            _sync_sqlite_bg()
             return
         self._send_json(404, {"erro": "Rota não encontrada"})
 
     def do_PATCH(self):
         if self.path.startswith("/api/"):
             self._proxy("PATCH")
+            _sync_sqlite_bg()
+            _sync_sqlite_bg()
             return
         self._send_json(404, {"erro": "Rota não encontrada"})
 
     def do_DELETE(self):
         if self.path.startswith("/api/"):
             self._proxy("DELETE")
+            _sync_sqlite_bg()
+            _sync_sqlite_bg()
             return
         self._send_json(404, {"erro": "Rota não encontrada"})
 
@@ -171,3 +191,33 @@ if __name__ == "__main__":
     server = http.server.ThreadingHTTPServer((HOST, PORT), DashboardProxyHandler)
     print(f"Servidor proxy rodando em http://{HOST}:{PORT}")
     server.serve_forever()
+
+
+import subprocess as _sp
+from pathlib import Path as _Path
+
+import subprocess as _sp
+import threading as _th
+from pathlib import Path as _Path
+
+def _run_sync_once():
+    base = str(_Path(__file__).resolve().parent)
+    try:
+        res = _sp.run(
+            ["python3", str(_Path(base) / "banco_sync.py"), "sync"],
+            cwd=base,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        with open("/tmp/sync_bg.log", "a", encoding="utf-8") as f:
+            f.write(f"[rc={res.returncode}] out={res.stdout.strip()} err={res.stderr.strip()}\n")
+    except Exception as e:
+        try:
+            with open("/tmp/sync_bg.log", "a", encoding="utf-8") as f:
+                f.write(f"Erro sync thread: {e}\n")
+        except Exception:
+            pass
+
+def _sync_sqlite_bg():
+    _th.Thread(target=_run_sync_once, daemon=True).start()

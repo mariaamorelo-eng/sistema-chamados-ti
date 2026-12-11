@@ -19,7 +19,8 @@ IP_LOCAL=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo ""
 echo "DASHBOARD TI"
 echo "------------------------------------------------------------"
-echo "Local : http://localhost:8080/dashboard.html"
+echo "Sala  : http://${IP_LOCAL}:8080/dashboard.html
+Abrir Chamado : http://10.85.198.243:8080/abrir_chamado.html"
 echo "Sala  : http://${IP_LOCAL}:8080/dashboard.html"
 echo "------------------------------------------------------------"
 echo "Autores: Felipe Pereira Limeira de Souza & Maria Eduarda Morelo Dias"

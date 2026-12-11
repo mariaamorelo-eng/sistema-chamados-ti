@@ -6,13 +6,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-
-import sys as _sys
-if len(_sys.argv) != 2 or _sys.argv[1] != "save":
-    print("Uso: python3 persistir_dados.py save")
-    _sys.exit(1)
-
-
 API_BASE = os.environ.get("API_CHAMADOS_URL", "http://localhost:1025").rstrip("/")
 DATA_DIR = Path(__file__).resolve().parent / "dados_persistentes"
 DATA_DIR.mkdir(parents=True, exist_ok=True)

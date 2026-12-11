@@ -613,13 +613,20 @@
           return true;
         })
         .sort((a, b) => {
-          const k = state.sortKey;
+          const k = state.sortKey || "id";
+          if (k === "id") {
+            const na = Number(a.id);
+            const nb = Number(b.id);
+            if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+              return state.sortAsc !== false ? na - nb : nb - na;
+            }
+          }
           const va = k === "tecnico" ? a.tecnicoNome : k === "especialidade" ? a.especialidade : (a[k] ?? "");
           const vb = k === "tecnico" ? b.tecnicoNome : k === "especialidade" ? b.especialidade : (b[k] ?? "");
           if (typeof va === "number" && typeof vb === "number") {
-            return state.sortAsc ? va - vb : vb - va;
+            return state.sortAsc !== false ? va - vb : vb - va;
           }
-          return state.sortAsc
+          return state.sortAsc !== false
             ? String(va).localeCompare(String(vb), "pt-BR", { numeric: true })
             : String(vb).localeCompare(String(va), "pt-BR", { numeric: true });
         });
@@ -690,12 +697,13 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(r => {
+      tbody.innerHTML = rows.map((r, idx) => {
         const stClean = String(r.status || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
         const safeId = escapeHtml(r.id ?? "");
+        const displaySeq = idx + 1;
         return `
           <tr>
-            <td>#${safeId || "-"}</td>
+            <td>#${displaySeq}</td>
             <td><strong>${escapeHtml(r.titulo ?? "Sem título")}</strong><br><small style="color:var(--muted)">${escapeHtml(r.descricao ?? "")}</small></td>
             <td><span class="status-pill st-${escapeHtml(stClean)}">${escapeHtml(stClean || "-")}</span></td>
             <td>${escapeHtml(r.tecnicoNome)}</td>
@@ -1007,6 +1015,1022 @@
     const obs = new MutationObserver(() => injetarBotoesApagar());
     obs.observe(document.body, { childList: true, subtree: true });
   });
+})();
+</script>
+
+
+
+<!-- LAPIS_CHAMADOS_ADMIN -->
+<style>
+  #topoBadgeAdmin {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    border: 1px solid #60a5fa;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.55);
+  }
+  #topoBadgeAdmin .tag-adm {
+    background: #22c55e;
+    color: #052e16;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .btn-lapis-chamado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    background: rgba(37, 99, 235, 0.18);
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 0.85rem;
+    vertical-align: middle;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .btn-lapis-chamado:hover {
+    background: #2563eb;
+    transform: scale(1.06);
+  }
+  #modalEditarChamado {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #modalEditarChamado .box-edit {
+    width: 100%;
+    max-width: 420px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  #modalEditarChamado label {
+    display: block;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 10px;
+    margin-bottom: 4px;
+  }
+  #modalEditarChamado input, #modalEditarChamado select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+  }
+  .acoes-modal-edit {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+</style>
+
+<div id="topoBadgeAdmin" title="Administrador ativo no dashboard">
+  <span>🛡️</span>
+  <span id="nomeTopoAdmin">Felipe Pereira</span>
+  <span class="tag-adm">ADMIN</span>
+</div>
+
+<div id="modalEditarChamado" role="dialog" aria-modal="true" aria-labelledby="tituloModalEdit">
+  <div class="box-edit">
+    <strong id="tituloModalEdit" style="font-size:1.02rem;">Editar Chamado</strong>
+    <div id="subModalEdit" style="font-size:0.82rem;color:#94a3b8;margin-top:2px;"></div>
+
+    <label for="editStatusSel">Status</label>
+    <select id="editStatusSel">
+      <option value="ABERTO">ABERTO</option>
+      <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+      <option value="AGUARDANDO">AGUARDANDO</option>
+      <option value="CONCLUIDO">CONCLUIDO</option>
+</select>
+
+    <label for="editTecnicoInp">Técnico responsável</label>
+    <input id="editTecnicoInp" type="text" placeholder="Ex.: Felipe Pereira ou Maria Eduarda" />
+
+    <div id="msgModalEdit" style="margin-top:10px;font-size:0.84rem;min-height:18px;"></div>
+
+    <div class="acoes-modal-edit">
+      <button id="btnCancelarEdit" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;">Cancelar</button>
+      <button id="btnSalvarEdit" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  let sessao = null;
+  try { sessao = JSON.parse(sessionStorage.getItem("admin_dashboard_ativo") || "null"); } catch {}
+  try {
+    if (!sessao) sessao = JSON.parse(sessionStorage.getItem("func_chamado_logado") || "null");
+  } catch {}
+
+  const ehAdmin = Boolean(
+    params.get("admin") === "1" ||
+    (sessao && (sessao.ativo === true || sessao.perfil === "admin" || (Array.isArray(sessao.permissoes) && sessao.permissoes.includes("admin"))))
+  );
+
+  const badgeTopo = document.getElementById("topoBadgeAdmin");
+  const nomeTopo = document.getElementById("nomeTopoAdmin");
+  if (ehAdmin && badgeTopo) {
+    if (nomeTopo && sessao && sessao.nome) {
+      nomeTopo.textContent = sessao.nome;
+    }
+    badgeTopo.style.display = "flex";
+  }
+
+  const modal = document.getElementById("modalEditarChamado");
+  const subModal = document.getElementById("subModalEdit");
+  const selStatus = document.getElementById("editStatusSel");
+  const inpTecnico = document.getElementById("editTecnicoInp");
+  const msgEdit = document.getElementById("msgModalEdit");
+  let chamadoAtualId = null;
+
+  function abrirModal(id, statusAtual = "", tecnicoAtual = "") {
+    chamadoAtualId = id;
+    if (subModal) subModal.textContent = `ID do chamado: ${id}`;
+    if (selStatus && statusAtual) {
+      const match = Array.from(selStatus.options).find(o => o.value.toLowerCase() === String(statusAtual).toLowerCase());
+      if (match) selStatus.value = match.value;
+    }
+    if (inpTecnico) inpTecnico.value = tecnicoAtual || "";
+    if (msgEdit) { msgEdit.textContent = ""; msgEdit.style.color = "#93c5fd"; }
+    if (modal) modal.style.display = "flex";
+  }
+
+  function fecharModal() {
+    if (modal) modal.style.display = "none";
+    chamadoAtualId = null;
+  }
+
+  document.getElementById("btnCancelarEdit")?.addEventListener("click", fecharModal);
+  modal?.addEventListener("click", (e) => { if (e.target === modal) fecharModal(); });
+
+  async function enviarUpdate(id, status, tecnico) {
+    const payloads = [
+      { status, tecnico_responsavel: tecnico, tecnico },
+      { status: status === "Resolvido" ? "CONCLUIDO" : status, tecnico_responsavel: tecnico, tecnico }
+    ];
+    let ultimoErro = "";
+    for (const bodyObj of payloads) {
+      for (const method of ["PATCH", "PUT", "POST"]) {
+        try {
+          const res = await fetch(`/api/v1/chamados/${encodeURIComponent(id)}`, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj)
+          });
+          if (res.ok) return true;
+          ultimoErro = `HTTP ${res.status}`;
+        } catch (err) {
+          ultimoErro = err.message;
+        }
+      }
+    }
+    throw new Error(ultimoErro || "Falha ao atualizar");
+  }
+
+  document.getElementById("btnSalvarEdit")?.addEventListener("click", async () => {
+    if (!chamadoAtualId) return;
+    const status = selStatus ? selStatus.value : "ABERTO";
+    const tecnico = inpTecnico ? inpTecnico.value.trim() : "";
+    if (msgEdit) { msgEdit.textContent = "Salvando..."; msgEdit.style.color = "#cbd5e1"; }
+    try {
+      await enviarUpdate(chamadoAtualId, status, tecnico);
+      if (msgEdit) { msgEdit.textContent = "Atualizado com sucesso!"; msgEdit.style.color = "#4ade80"; }
+      const btnAtualizar = Array.from(document.querySelectorAll("button")).find(b => /atualizar agora/i.test(b.textContent || ""));
+      if (btnAtualizar) btnAtualizar.click();
+      setTimeout(fecharModal, 450);
+    } catch (err) {
+      if (msgEdit) { msgEdit.textContent = `Erro: ${err.message}`; msgEdit.style.color = "#f87171"; }
+    }
+  });
+
+  function extrairIdDeElemento(el) {
+    const attrId = el.getAttribute("data-id") || el.getAttribute("data-chamado-id") || el.dataset?.id || "";
+    if (attrId.trim()) return attrId.trim();
+    const txt = (el.innerText || el.textContent || "").trim();
+    const m = txt.match(/(?:#|ID[:\s-]*)([A-Za-z0-9_-]{1,24})/i);
+    if (m) return m[1];
+    const primeiraCelula = el.querySelector("td, th");
+    if (primeiraCelula) {
+      const cTxt = (primeiraCelula.textContent || "").trim().replace(/^#/, "");
+      if (/^[A-Za-z0-9_-]{1,24}$/.test(cTxt)) return cTxt;
+    }
+    return "";
+  }
+
+  function injetarLapisEmChamados() {
+    if (!ehAdmin) return;
+    const candidatos = document.querySelectorAll("tr, [data-chamado], .chamado, .chamado-item, .ticket, .card-chamado");
+    candidatos.forEach((item) => {
+      if (item.closest("#modalEditarChamado") || item.closest("#topoBadgeAdmin")) return;
+      if (item.querySelector(":scope > .btn-lapis-chamado, td .btn-lapis-chamado, .btn-lapis-chamado")) return;
+      if (item.tagName === "TR" && item.querySelector("th") && !item.querySelector("td")) return;
+
+      const id = extrairIdDeElemento(item);
+      if (!id) return;
+
+      const lapis = document.createElement("button");
+      lapis.type = "button";
+      lapis.className = "btn-lapis-chamado";
+      lapis.title = `Editar chamado ${id}`;
+      lapis.setAttribute("aria-label", `Editar chamado ${id}`);
+      lapis.textContent = "✏️";
+      lapis.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const textoItem = item.innerText || "";
+        const statusDetectado = /(ABERTO|EM_ANDAMENTO|CONCLUIDO|AGUARDANDO|Resolvido)/i.exec(textoItem)?.[1] || "";
+        abrirModal(id, statusDetectado, "");
+      });
+
+      const ultimaCelula = item.tagName === "TR" ? item.querySelector("td:last-child") : null;
+      if (ultimaCelula) {
+        ultimaCelula.appendChild(lapis);
+      } else {
+        item.appendChild(lapis);
+      }
+    });
+  }
+
+  injetarLapisEmChamados();
+  const observer = new MutationObserver(() => injetarLapisEmChamados());
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- MODAL_EDITAR_TECNICO_ID_V2 -->
+<script>
+(() => {
+  let tecnicosCache = [];
+
+  async function carregarTecnicos() {
+    if (tecnicosCache.length) return tecnicosCache;
+    try {
+      const res = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : (data.tecnicos || data.data || data.items || []);
+      tecnicosCache = lista;
+      return lista;
+    } catch {
+      return [];
+    }
+  }
+
+  function resolverTecnicoId(valorDigitado) {
+    const limpo = String(valorDigitado || "").trim();
+    if (!limpo) return undefined;
+    if (/^\d+$/.test(limpo)) return Number(limpo);
+    const achado = tecnicosCache.find(t =>
+      String(t.nome || t.name || "").toLowerCase() === limpo.toLowerCase() ||
+      String(t.nome || t.name || "").toLowerCase().includes(limpo.toLowerCase())
+    );
+    if (achado && achado.id !== undefined) return Number.isFinite(Number(achado.id)) ? Number(achado.id) : achado.id;
+    return limpo;
+  }
+
+  async function prepararSeletorTecnicos() {
+    const inp = document.getElementById("editTecnicoInp");
+    if (!inp) return;
+    let dl = document.getElementById("listaTecnicosApi");
+    if (!dl) {
+      dl = document.createElement("datalist");
+      dl.id = "listaTecnicosApi";
+      document.body.appendChild(dl);
+      inp.setAttribute("list", "listaTecnicosApi");
+    }
+    const lista = await carregarTecnicos();
+    dl.innerHTML = lista.map(t => {
+      const nome = t.nome || t.name || "";
+      const id = t.id ?? "";
+      return `<option value="${String(nome).replace(/"/g, "&quot;")}"></option><option value="${String(id).replace(/"/g, "&quot;")}"></option>`;
+    }).join("");
+  }
+
+  window.addEventListener("DOMContentLoaded", prepararSeletorTecnicos);
+  prepararSeletorTecnicos();
+
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    await carregarTecnicos();
+    const tecnicoId = resolverTecnicoId(tecnicoInput);
+    const bodyObj = { status };
+    if (tecnicoId !== undefined) {
+      bodyObj.tecnicoId = tecnicoId;
+      bodyObj.tecnico_id = tecnicoId;
+    }
+    const url = `/api/v1/chamados/${encodeURIComponent(id)}`;
+    let ultimoDetalhe = "";
+    for (const method of ["PATCH", "PUT", "POST"]) {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (res.ok) return true;
+      const txt = await res.text().catch(() => "");
+      ultimoDetalhe = `HTTP ${res.status} (${method}): ${txt.slice(0, 120)}`;
+      if (res.status !== 404 && res.status !== 405) break;
+    }
+    throw new Error(ultimoDetalhe || "Falha ao atualizar chamado");
+  };
+})();
+</script>
+
+
+<!-- CORRIGIR_SALVAR_MODAL_V3 -->
+<script>
+(() => {
+  const btnSalvar = document.getElementById("btnSalvarEdit");
+  if (!btnSalvar) return;
+  const novoBtn = btnSalvar.cloneNode(true);
+  btnSalvar.parentNode.replaceChild(novoBtn, btnSalvar);
+
+  novoBtn.addEventListener("click", async () => {
+    const sub = document.getElementById("subModalEdit")?.textContent || "";
+    const id = (sub.replace(/^ID do chamado:\s*/i, "") || "").trim();
+    const status = document.getElementById("editStatusSel")?.value || "ABERTO";
+    const tecnico = (document.getElementById("editTecnicoInp")?.value || "").trim();
+    const msgEdit = document.getElementById("msgModalEdit");
+    const modal = document.getElementById("modalEditarChamado");
+
+    if (!id) {
+      if (msgEdit) { msgEdit.textContent = "ID do chamado não encontrado."; msgEdit.style.color = "#f87171"; }
+      return;
+    }
+    if (msgEdit) { msgEdit.textContent = "A guardar..."; msgEdit.style.color = "#cbd5e1"; }
+
+    try {
+      if (typeof window.enviarUpdate !== "function") {
+        throw new Error("Função enviarUpdate não carregada");
+      }
+      await window.enviarUpdate(id, status, tecnico);
+      if (msgEdit) { msgEdit.textContent = "Atualizado com sucesso!"; msgEdit.style.color = "#4ade80"; }
+      const btnAtualizar = Array.from(document.querySelectorAll("button")).find(b => /atualizar agora/i.test(b.textContent || ""));
+      if (btnAtualizar) btnAtualizar.click();
+      setTimeout(() => { if (modal) modal.style.display = "none"; }, 450);
+    } catch (err) {
+      if (msgEdit) { msgEdit.textContent = `Erro: ${err.message}`; msgEdit.style.color = "#f87171"; }
+    }
+  });
+})();
+</script>
+
+
+<!-- PUT_COM_TITULO_DESCRICAO_V4 -->
+<script>
+(() => {
+  async function obterChamadoAtual(id) {
+    try {
+      const res = await fetch(`/api/v1/chamados/${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        return data && data.chamado ? data.chamado : data;
+      }
+    } catch {}
+    return null;
+  }
+
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    const atual = await obterChamadoAtual(id) || {};
+    const titulo = atual.titulo ?? atual.title ?? `Chamado #${id}`;
+    const descricao = atual.descricao ?? atual.description ?? "";
+
+    let tecnicoId;
+    const limpoTec = String(tecnicoInput ?? "").trim();
+    if (limpoTec !== "") {
+      if (/^\d+$/.test(limpoTec)) {
+        tecnicoId = Number(limpoTec);
+      } else {
+        try {
+          const rTec = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+          if (rTec.ok) {
+            const dTec = await rTec.json();
+            const lista = Array.isArray(dTec) ? dTec : (dTec.tecnicos || dTec.data || dTec.items || []);
+            const achado = lista.find(t =>
+              String(t.nome || t.name || "").toLowerCase() === limpoTec.toLowerCase() ||
+              String(t.nome || t.name || "").toLowerCase().includes(limpoTec.toLowerCase())
+            );
+            if (achado && achado.id !== undefined) {
+              tecnicoId = /^\d+$/.test(String(achado.id)) ? Number(achado.id) : achado.id;
+            }
+          }
+        } catch {}
+        if (tecnicoId === undefined) tecnicoId = limpoTec;
+      }
+    } else if (atual.tecnicoId !== undefined) {
+      tecnicoId = atual.tecnicoId;
+    }
+
+    const bodyObj = {
+      titulo,
+      descricao,
+      status
+    };
+    if (tecnicoId !== undefined) {
+      bodyObj.tecnicoId = tecnicoId;
+    }
+
+    const url = `/api/v1/chamados/${encodeURIComponent(id)}`;
+    let ultimoDetalhe = "";
+    for (const method of ["PUT", "PATCH", "POST"]) {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (res.ok) return true;
+      const txt = await res.text().catch(() => "");
+      ultimoDetalhe = `HTTP ${res.status} (${method}): ${txt.slice(0, 160)}`;
+      if (res.status !== 404 && res.status !== 405) {
+        if (method === "PUT") continue;
+      }
+    }
+    throw new Error(ultimoDetalhe || "Falha ao atualizar chamado");
+  };
+})();
+</script>
+
+
+<!-- SELECT_TODOS_TECNICOS_V5 -->
+<script>
+(() => {
+  const TECNICOS_BASE = [
+    { id: 1, nome: "Felipe Pereira" },
+    { id: 2, nome: "Maria Eduarda" }
+  ];
+
+  let mapaTecnicos = new Map();
+
+  function registrarTecnico(id, nome) {
+    const nomeLimpo = String(nome || "").trim();
+    const idLimpo = id !== undefined && id !== null && String(id).trim() !== "" ? String(id).trim() : "";
+    if (!nomeLimpo && !idLimpo) return;
+    const chave = (idLimpo || nomeLimpo).toLowerCase();
+    const anterior = mapaTecnicos.get(chave) || {};
+    mapaTecnicos.set(chave, {
+      id: idLimpo || anterior.id || "",
+      nome: nomeLimpo || anterior.nome || `Técnico #${idLimpo}`
+    });
+  }
+
+  function coletarTecnicosLocais() {
+    TECNICOS_BASE.forEach(t => registrarTecnico(t.id, t.nome));
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (/tecnic/i.test(k)) {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          const arr = Array.isArray(parsed) ? parsed : (parsed?.tecnicos || parsed?.data || []);
+          if (Array.isArray(arr)) {
+            arr.forEach(t => {
+              if (typeof t === "string") registrarTecnico("", t);
+              else if (t && typeof t === "object") registrarTecnico(t.id ?? t.tecnicoId ?? "", t.nome ?? t.name ?? t.tecnico ?? "");
+            });
+          }
+        }
+      }
+    } catch {}
+
+    try {
+      const selExistentes = document.querySelectorAll("select");
+      selExistentes.forEach(s => {
+        if (s.id === "editTecnicoSelect" || s.id === "editStatusSel") return;
+        const rotulo = (s.id || s.name || s.ariaLabel || "").toLowerCase();
+        if (/tecnic/.test(rotulo)) {
+          Array.from(s.options).forEach(opt => {
+            const txt = (opt.textContent || "").trim();
+            if (txt && !/todos|selecione|não atribu/i.test(txt)) {
+              registrarTecnico(opt.value, txt);
+            }
+          });
+        }
+      });
+    } catch {}
+  }
+
+  async function carregarTodosTecnicos() {
+    coletarTecnicosLocais();
+    try {
+      const res = await fetch("/api/v1/tecnicos", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const lista = Array.isArray(data) ? data : (data.tecnicos || data.data || data.items || []);
+        lista.forEach(t => {
+          if (typeof t === "string") registrarTecnico("", t);
+          else if (t && typeof t === "object") registrarTecnico(t.id ?? t.tecnicoId ?? "", t.nome ?? t.name ?? t.tecnico ?? "");
+        });
+      }
+    } catch {}
+    return Array.from(mapaTecnicos.values());
+  }
+
+  async function garantirSelectTecnico() {
+    const inpAntigo = document.getElementById("editTecnicoInp");
+    let sel = document.getElementById("editTecnicoSelect");
+
+    if (!sel && inpAntigo && inpAntigo.parentNode) {
+      sel = document.createElement("select");
+      sel.id = "editTecnicoSelect";
+      sel.style.width = "100%";
+      sel.style.boxSizing = "border-box";
+      sel.style.padding = "9px 10px";
+      sel.style.borderRadius = "8px";
+      sel.style.border = "1px solid #475569";
+      sel.style.background = "#1e293b";
+      sel.style.color = "#f8fafc";
+      inpAntigo.style.display = "none";
+      inpAntigo.parentNode.insertBefore(sel, inpAntigo.nextSibling);
+    }
+    if (!sel) return null;
+
+    const lista = await carregarTodosTecnicos();
+    const valorAtual = sel.value || inpAntigo?.value || "";
+
+    sel.innerHTML = `<option value="">-- Sem técnico / Não atribuído --</option>` + lista.map(t => {
+      const val = t.id || t.nome;
+      const label = t.id ? `${t.nome} (ID ${t.id})` : t.nome;
+      return `<option value="${String(val).replace(/"/g, "&quot;")}" data-id="${String(t.id).replace(/"/g, "&quot;")}" data-nome="${String(t.nome).replace(/"/g, "&quot;")}">${String(label).replace(/</g, "&lt;")}</option>`;
+    }).join("");
+
+    if (valorAtual) {
+      const achado = Array.from(sel.options).find(o =>
+        o.value === valorAtual ||
+        (o.dataset.id && o.dataset.id === valorAtual) ||
+        (o.dataset.nome && o.dataset.nome.toLowerCase() === valorAtual.toLowerCase())
+      );
+      if (achado) sel.value = achado.value;
+    }
+    return sel;
+  }
+
+  const origEnviarUpdate = window.enviarUpdate;
+  window.enviarUpdate = async function(id, status, tecnicoInput) {
+    const sel = document.getElementById("editTecnicoSelect");
+    const optSelecionada = sel ? sel.options[sel.selectedIndex] : null;
+    const tecnicoEscolhido = optSelecionada
+      ? (optSelecionada.dataset.id || optSelecionada.value || "")
+      : tecnicoInput;
+    if (typeof origEnviarUpdate === "function") {
+      return await origEnviarUpdate(id, status, tecnicoEscolhido);
+    }
+    throw new Error("Função enviarUpdate não disponível");
+  };
+
+  const modal = document.getElementById("modalEditarChamado");
+  if (modal) {
+    const obs = new MutationObserver(() => {
+      if (modal.style.display !== "none") {
+        garantirSelectTecnico();
+      }
+    });
+    obs.observe(modal, { attributes: true, attributeFilter: ["style"] });
+  }
+
+  window.addEventListener("DOMContentLoaded", garantirSelectTecnico);
+  garantirSelectTecnico();
+})();
+</script>
+
+
+<!-- TECNICOS_EXTRAS_ID_3_4_V7 -->
+<script>
+(() => {
+  const extras = [
+    { id: 3, nome: "Maria Eduarda Morelo Dias", especialidade: "Front-END" },
+    { id: 4, nome: "Felipe Pereira Limeira de Souza", especialidade: "Banco de dados" }
+  ];
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const resp = await origFetch(input, init);
+    if (/\/api\/v1\/tecnicos(?:\?|$)/.test(url) && resp.ok) {
+      try {
+        const clone = resp.clone();
+        const data = await clone.json();
+        const lista = Array.isArray(data) ? data : (Array.isArray(data?.tecnicos) ? data.tecnicos : null);
+        if (lista) {
+          extras.forEach(ext => {
+            const existe = lista.some(t => String(t.id) === String(ext.id) || String(t.nome || "").toLowerCase() === ext.nome.toLowerCase());
+            if (!existe) lista.push(ext);
+          });
+          const corpo = Array.isArray(data) ? JSON.stringify(lista) : JSON.stringify({ ...data, tecnicos: lista });
+          return new Response(corpo, {
+            status: resp.status,
+            statusText: resp.statusText,
+            headers: resp.headers
+          });
+        }
+      } catch {}
+    }
+    return resp;
+  };
+})();
+</script>
+
+
+<!-- COR_STATUS_AGUARDANDO_V9 -->
+<style>
+  .badge-status-aguardando,
+  [data-status="AGUARDANDO"] .badge,
+  [data-status="AGUARDANDO"] span {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(234, 179, 8, 0.22);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    color: #fde047;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+</style>
+<script>
+(() => {
+  function colorirAguardando() {
+    document.querySelectorAll("td, span, div, button, tr").forEach((el) => {
+      if (el.closest("#modalEditarChamado") || el.closest("script") || el.closest("style")) return;
+      const filhos = Array.from(el.children || []);
+      const ehFolhaOuBadge = filhos.length === 0 || (filhos.length === 1 && filhos[0].classList.contains("btn-lapis-chamado"));
+      const txt = (el.textContent || "").trim();
+      if (ehFolhaOuBadge && /^AGUARDANDO$/i.test(txt) && !el.dataset.corAguardandoAplicada) {
+        el.dataset.corAguardandoAplicada = "1";
+        el.classList.add("badge-status-aguardando");
+        el.style.display = "inline-block";
+        el.style.padding = "3px 10px";
+        el.style.borderRadius = "999px";
+        el.style.backgroundColor = "rgba(234, 179, 8, 0.22)";
+        el.style.border = "1px solid rgba(250, 204, 21, 0.55)";
+        el.style.color = "#fde047";
+        el.style.fontWeight = "700";
+        el.style.fontSize = "0.78rem";
+      }
+    });
+  }
+  colorirAguardando();
+  const obs = new MutationObserver(colorirAguardando);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- BOTOES_VOLTAR_LOGIN_E_SAIR_V1 -->
+<style>
+  #barraAcoesSessaoDash {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .btn-sessao-dash {
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .btn-sessao-dash:hover {
+    transform: translateY(-1px);
+    background: #1e293b;
+    border-color: #60a5fa;
+  }
+  #btnSairDash {
+    border-color: rgba(248, 113, 113, 0.55);
+    background: rgba(127, 29, 29, 0.85);
+    color: #fef2f2;
+  }
+  #btnSairDash:hover {
+    background: #dc2626;
+    border-color: #fca5a5;
+  }
+</style>
+
+<div id="barraAcoesSessaoDash" aria-label="Ações de sessão">
+  
+  <button id="btnSairDash" class="btn-sessao-dash" type="button">Sair</button>
+</div>
+
+<script>
+(() => {
+  function resetarESairParaLogin() {
+    try {
+      sessionStorage.removeItem("admin_dashboard_ativo");
+      sessionStorage.removeItem("func_chamado_logado");
+      sessionStorage.removeItem("usuario_logado");
+      sessionStorage.removeItem("perfil_logado");
+    } catch {}
+    window.location.href = "/abrir_chamado.html";
+  }
+
+  document.getElementById("btnVoltarLoginDash")?.addEventListener("click", resetarESairParaLogin);
+  document.getElementById("btnSairDash")?.addEventListener("click", resetarESairParaLogin);
+})();
+</script>
+
+
+<!-- APENAS_BOTAO_SAIR_V2 -->
+<script>
+(() => {
+  const btnVoltar = document.getElementById("btnVoltarLoginDash");
+  if (btnVoltar) btnVoltar.remove();
+})();
+</script>
+
+
+
+<!-- ANIMACAO_EXPANDIR_GRAFICOS_V2 -->
+<style>
+  #overlayOfuscacaoGrafico {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9990;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  #overlayOfuscacaoGrafico.ativo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .container-grafico-foco {
+    position: relative !important;
+    z-index: 9995 !important;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.28) !important;
+    border-radius: 14px;
+    transition: box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .grafico-item-expandido {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, box-shadow 0.25s ease !important;
+    filter: brightness(1.18) saturate(1.22) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65)) !important;
+    position: relative;
+  }
+  .grafico-item-esmaecido {
+    opacity: 0.22 !important;
+    filter: grayscale(35%) brightness(0.75) !important;
+    transition: opacity 0.22s ease, filter 0.22s ease, transform 0.22s ease !important;
+  }
+</style>
+
+<div id="overlayOfuscacaoGrafico" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const overlay = document.getElementById("overlayOfuscacaoGrafico");
+  const estadoCanvas = new WeakMap();
+  let containerFocadoAtual = null;
+
+  function acharContainerGrafico(el) {
+    if (!el || !el.closest) return null;
+    return (
+      el.closest("[class*='chart'], [class*='grafico'], [id*='chart'], [id*='grafico'], .card, .panel, .box") ||
+      el.parentElement
+    );
+  }
+
+  function limparTodoDestaque() {
+    if (overlay) overlay.classList.remove("ativo");
+
+    if (containerFocadoAtual) {
+      containerFocadoAtual.classList.remove("container-grafico-foco");
+      containerFocadoAtual = null;
+    }
+
+    document.querySelectorAll(".grafico-item-expandido, .grafico-item-esmaecido").forEach((el) => {
+      el.classList.remove("grafico-item-expandido", "grafico-item-esmaecido");
+      if (el instanceof HTMLElement) {
+        el.style.transform = "";
+        el.style.opacity = "";
+        el.style.filter = "";
+        el.style.boxShadow = "";
+      } else if (el instanceof SVGElement) {
+        el.removeAttribute("transform");
+        el.style.opacity = "";
+        el.style.filter = "";
+      }
+    });
+
+    if (typeof window.Chart !== "undefined") {
+      document.querySelectorAll("canvas").forEach((canvas) => {
+        const chart =
+          (window.Chart.getChart && window.Chart.getChart(canvas)) ||
+          canvas.__chartjsInstance ||
+          null;
+        const info = estadoCanvas.get(canvas);
+        if (chart && chart.data && Array.isArray(chart.data.datasets) && info && info.selecionado !== null) {
+          info.selecionado = null;
+          chart.data.datasets.forEach((ds, idx) => {
+            const orig = info.origOffsets.get(idx);
+            if (orig !== undefined) ds.offset = orig;
+            else delete ds.offset;
+          });
+          chart.update();
+        }
+      });
+    }
+  }
+
+  function ativarFocoContainer(el) {
+    const cont = acharContainerGrafico(el);
+    if (containerFocadoAtual && containerFocadoAtual !== cont) {
+      containerFocadoAtual.classList.remove("container-grafico-foco");
+    }
+    containerFocadoAtual = cont;
+    if (containerFocadoAtual) {
+      containerFocadoAtual.classList.add("container-grafico-foco");
+    }
+    if (overlay) overlay.classList.add("ativo");
+  }
+
+  if (overlay) {
+    overlay.addEventListener("click", limparTodoDestaque);
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") limparTodoDestaque();
+  });
+
+  function aplicarAnimacaoChartJs() {
+    if (typeof window.Chart === "undefined") return;
+    document.querySelectorAll("canvas").forEach((canvas) => {
+      const chart =
+        (window.Chart.getChart && window.Chart.getChart(canvas)) ||
+        canvas.__chartjsInstance ||
+        null;
+      if (!chart || !chart.data || !Array.isArray(chart.data.datasets)) return;
+
+      let info = estadoCanvas.get(canvas);
+      if (!info) {
+        info = { selecionado: null, origOffsets: new Map() };
+        chart.data.datasets.forEach((ds, idx) => {
+          info.origOffsets.set(idx, Array.isArray(ds.offset) ? [...ds.offset] : ds.offset);
+        });
+        estadoCanvas.set(canvas, info);
+      }
+
+      if (canvas.dataset.animClickV2 === "1") return;
+      canvas.dataset.animClickV2 = "1";
+
+      canvas.style.cursor = "pointer";
+      canvas.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const pontos = chart.getElementsAtEventForMode(ev, "nearest", { intersect: true }, true);
+        if (!pontos || !pontos.length) {
+          limparTodoDestaque();
+          return;
+        }
+
+        const primeiro = pontos[0];
+        const chave = `${primeiro.datasetIndex}:${primeiro.index}`;
+        const jaSelecionado = info.selecionado === chave;
+
+        if (jaSelecionado) {
+          limparTodoDestaque();
+          return;
+        }
+
+        chart.data.datasets.forEach((ds, idx) => {
+          const total = Array.isArray(ds.data) ? ds.data.length : 0;
+          ds.offset = Array.from({ length: total }, (_, i) =>
+            idx === primeiro.datasetIndex && i === primeiro.index ? 28 : 0
+          );
+        });
+
+        info.selecionado = chave;
+        ativarFocoContainer(canvas);
+        chart.update();
+      });
+    });
+  }
+
+  function aplicarAnimacaoDomESvg() {
+    const seletores = [
+      "svg path",
+      "svg circle",
+      "svg rect",
+      "svg polygon",
+      "[data-fatia]",
+      "[data-segmento]",
+      "[data-barra]",
+      ".barra-grafico",
+      ".fatia-grafico"
+    ];
+
+    document.querySelectorAll(seletores.join(",")).forEach((el) => {
+      if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
+      if (el.closest("#modalEditarChamado") || el.closest("#overlayOfuscacaoGrafico")) return;
+      if (el.dataset.animDomV2 === "1") return;
+
+      const pai = el.parentElement;
+      if (!pai) return;
+      const dentroDeGrafico = pai.closest("svg, [class*='chart'], [class*='grafico'], [id*='chart'], [id*='grafico']");
+      if (!dentroDeGrafico) return;
+
+      if (el instanceof SVGElement && el.tagName.toLowerCase() === "path") {
+        const d = (el.getAttribute("d") || "").trim();
+        if (!d || d.length < 6) return;
+      }
+
+      el.dataset.animDomV2 = "1";
+      if (el instanceof HTMLElement) el.style.cursor = "pointer";
+
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const jaExpandido = el.classList.contains("grafico-item-expandido");
+        const irmaos = Array.from(pai.children).filter(
+          (c) => (c instanceof HTMLElement || c instanceof SVGElement) && c !== el
+        );
+
+        document.querySelectorAll(".grafico-item-expandido, .grafico-item-esmaecido").forEach((item) => {
+          item.classList.remove("grafico-item-expandido", "grafico-item-esmaecido");
+          if (item instanceof HTMLElement) {
+            item.style.transform = "";
+            item.style.opacity = "";
+            item.style.filter = "";
+            item.style.boxShadow = "";
+          } else if (item instanceof SVGElement) {
+            item.removeAttribute("transform");
+            item.style.opacity = "";
+            item.style.filter = "";
+          }
+        });
+
+        if (jaExpandido) {
+          limparTodoDestaque();
+          return;
+        }
+
+        el.classList.add("grafico-item-expandido");
+        if (el instanceof HTMLElement) {
+          el.style.transform = "scale(1.15) translateY(-7px)";
+          el.style.boxShadow = "0 16px 32px rgba(0, 0, 0, 0.65)";
+        } else if (el instanceof SVGElement) {
+          const box = el.getBBox ? el.getBBox() : { x: 0, y: 0, width: 0, height: 0 };
+          const cx = box.x + box.width / 2;
+          const cy = box.y + box.height / 2;
+          el.setAttribute("transform", `translate(${cx}, ${cy}) scale(1.14) translate(${-cx}, ${-cy})`);
+        }
+
+        irmaos.forEach((outro) => {
+          outro.classList.add("grafico-item-esmaecido");
+          outro.style.opacity = "0.22";
+        });
+
+        ativarFocoContainer(el);
+      });
+    });
+  }
+
+  function rodar() {
+    aplicarAnimacaoChartJs();
+    aplicarAnimacaoDomESvg();
+  }
+
+  rodar();
+  setInterval(rodar, 1000);
+  const obs = new MutationObserver(rodar);
+  obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 

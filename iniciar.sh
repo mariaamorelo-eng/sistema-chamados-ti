@@ -8,6 +8,8 @@ if ! curl -sf http://localhost:1025/api/v1/chamados >/dev/null 2>&1; then
     sleep 1.5
 fi
 
+python3 "$PWD/banco_sync.py" restore || true
+
 python3 ./painel_chamados.py
 
 LOG_WEB="/tmp/web_dashboard_${USER}.log"
